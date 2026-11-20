@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ygo101-card-detector"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "draw @ git+https://github.com/HichTala/draw2.git",
+    "fastapi",
+    "uvicorn[standard]",
+    "python-multipart",
+    "opencv-python",
+    "numpy",
+    "pillow",
+    "ultralytics",
+    "transformers",
+    "datasets",
+    "huggingface_hub",
+    "torch",
+    "redis",
+    "yt-dlp",
+]
+
+[tool.setuptools]
+py-modules = ["api", "detector", "stats", "builder_common", "video", "card_ids"]
+
+[tool.mypy]
+python_version = "3.11"
+
+[[tool.mypy.overrides]]
+module = ["cv2", "cv2.*", "ultralytics", "ultralytics.*", "transformers", "transformers.*", "draw", "draw.*", "yt_dlp", "yt_dlp.*", "datasets", "datasets.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

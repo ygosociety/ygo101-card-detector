@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+python-multipart
+redis
+opencv-python
+numpy
+pillow
+ultralytics
+transformers
+datasets
+huggingface_hub
+torch
+yt-dlp

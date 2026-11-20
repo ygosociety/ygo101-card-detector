@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+dist/
+build/
+
+# Models & index (large generated files)
+index/
+dataset/
+
+# Runtime
+*.mp4
+*.tmp
+output.png
+
+# Tool caches
+.mypy_cache/
+.pytest_cache/

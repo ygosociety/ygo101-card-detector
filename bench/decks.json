@@ -1,0 +1,1114 @@
+[
+ {
+  "file": "snake-eye.jpg",
+  "deck_id": "297b6ed15986afe4",
+  "archetype": "Snake-Eye",
+  "format": "md",
+  "cards": [
+   {
+    "id": 46986420,
+    "name": "Dark Magician"
+   },
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 9674034,
+    "name": "Snake-Eye Ash"
+   },
+   {
+    "id": 45663742,
+    "name": "Snake-Eye Oak"
+   },
+   {
+    "id": 45663742,
+    "name": "Snake-Eye Oak"
+   },
+   {
+    "id": 90241276,
+    "name": "Snake-Eyes Poplar"
+   },
+   {
+    "id": 90241276,
+    "name": "Snake-Eyes Poplar"
+   },
+   {
+    "id": 90241276,
+    "name": "Snake-Eyes Poplar"
+   },
+   {
+    "id": 23434538,
+    "name": "Maxx \"C\""
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 72270339,
+    "name": "Diabellstar the Black Witch"
+   },
+   {
+    "id": 72270339,
+    "name": "Diabellstar the Black Witch"
+   },
+   {
+    "id": 72270339,
+    "name": "Diabellstar the Black Witch"
+   },
+   {
+    "id": 48452496,
+    "name": "Snake-Eyes Flamberge Dragon"
+   },
+   {
+    "id": 27260347,
+    "name": "Snake-Eyes Diabellstar"
+   },
+   {
+    "id": 89023486,
+    "name": "Original Sinful Spoils - Snake-Eye"
+   },
+   {
+    "id": 94845588,
+    "name": "The Hallowed Azamina"
+   },
+   {
+    "id": 2295440,
+    "name": "One for One"
+   },
+   {
+    "id": 85106525,
+    "name": "Bonfire"
+   },
+   {
+    "id": 53639887,
+    "name": "Divine Temple of the Snake-Eye"
+   },
+   {
+    "id": 66328392,
+    "name": "Deception of the Sinful Spoils"
+   },
+   {
+    "id": 80845034,
+    "name": "WANTED: Seeker of Sinful Spoils"
+   },
+   {
+    "id": 65681983,
+    "name": "Crossout Designator"
+   },
+   {
+    "id": 22283204,
+    "name": "The Gaze of Timaeus"
+   },
+   {
+    "id": 41350417,
+    "name": "Dark Magical Curtain"
+   },
+   {
+    "id": 41350417,
+    "name": "Dark Magical Curtain"
+   },
+   {
+    "id": 41350417,
+    "name": "Dark Magical Curtain"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 40366667,
+    "name": "Dominus Impulse"
+   },
+   {
+    "id": 40366667,
+    "name": "Dominus Impulse"
+   },
+   {
+    "id": 46396218,
+    "name": "Azamina Ilia Silvia"
+   },
+   {
+    "id": 73391962,
+    "name": "Azamina Mu Rcielago"
+   },
+   {
+    "id": 59400890,
+    "name": "Dark Magician of Destruction"
+   },
+   {
+    "id": 37818794,
+    "name": "Red-Eyes Dark Dragoon"
+   },
+   {
+    "id": 58071334,
+    "name": "Snake-Eyes Doomed Dragon"
+   },
+   {
+    "id": 2772337,
+    "name": "Promethean Princess, Bestower of Flames"
+   },
+   {
+    "id": 57134592,
+    "name": "Salamangreat Raging Phoenix"
+   },
+   {
+    "id": 41999284,
+    "name": "Linkuriboh"
+   },
+   {
+    "id": 48815792,
+    "name": "Hiita the Fire Charmer, Ablaze"
+   },
+   {
+    "id": 65741786,
+    "name": "I:P Masquerena"
+   },
+   {
+    "id": 29301450,
+    "name": "S:P Little Knight"
+   },
+   {
+    "id": 4993187,
+    "name": "W:P Fancy Ball"
+   },
+   {
+    "id": 45112597,
+    "name": "Worldsea Dragon Zealantis"
+   },
+   {
+    "id": 27519978,
+    "name": "Charmer Quartet in Bloom"
+   },
+   {
+    "id": 98127546,
+    "name": "Underworld Goddess of the Closed World"
+   }
+  ]
+ },
+ {
+  "file": "dark-magician.jpg",
+  "deck_id": "68fd6b780f15a055",
+  "archetype": "Dark Magician",
+  "format": "md",
+  "cards": [
+   {
+    "id": 46986420,
+    "name": "Dark Magician"
+   },
+   {
+    "id": 24508238,
+    "name": "D.D. Crow"
+   },
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 97631303,
+    "name": "Magicians' Souls"
+   },
+   {
+    "id": 46789706,
+    "name": "Detonating Kuriboh"
+   },
+   {
+    "id": 14965712,
+    "name": "Kuriboh - Multiply!"
+   },
+   {
+    "id": 14965712,
+    "name": "Kuriboh - Multiply!"
+   },
+   {
+    "id": 14965712,
+    "name": "Kuriboh - Multiply!"
+   },
+   {
+    "id": 23434538,
+    "name": "Maxx \"C\""
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 7084129,
+    "name": "Magician's Rod"
+   },
+   {
+    "id": 7084129,
+    "name": "Magician's Rod"
+   },
+   {
+    "id": 7084129,
+    "name": "Magician's Rod"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 73642296,
+    "name": "Ghost Belle & Haunted Mansion"
+   },
+   {
+    "id": 19304410,
+    "name": "Tri-Brigade Springans Kitt"
+   },
+   {
+    "id": 68468459,
+    "name": "Fallen of Albaz"
+   },
+   {
+    "id": 60303688,
+    "name": "Dogmatika Ecclesia, the Virtuous"
+   },
+   {
+    "id": 55273560,
+    "name": "Incredible Ecclesia, the Virtuous"
+   },
+   {
+    "id": 95515789,
+    "name": "Blazing Cartesia, the Virtuous"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 73819701,
+    "name": "Fallen of the White Dragon"
+   },
+   {
+    "id": 73819701,
+    "name": "Fallen of the White Dragon"
+   },
+   {
+    "id": 66690411,
+    "name": "Mind on Air"
+   },
+   {
+    "id": 33854624,
+    "name": "Bystial Magnamhut"
+   },
+   {
+    "id": 88570003,
+    "name": "Dark Magician, the Pharaoh's Servant"
+   },
+   {
+    "id": 12266229,
+    "name": "Illusion of Chaos"
+   },
+   {
+    "id": 12266229,
+    "name": "Illusion of Chaos"
+   },
+   {
+    "id": 96729612,
+    "name": "Preparation of Rites"
+   },
+   {
+    "id": 96729612,
+    "name": "Preparation of Rites"
+   },
+   {
+    "id": 96729612,
+    "name": "Preparation of Rites"
+   },
+   {
+    "id": 44362883,
+    "name": "Branded Fusion"
+   },
+   {
+    "id": 6498706,
+    "name": "Fusion Deployment"
+   },
+   {
+    "id": 47222536,
+    "name": "Dark Magical Circle"
+   },
+   {
+    "id": 35480699,
+    "name": "Book of Eclipse"
+   },
+   {
+    "id": 35480699,
+    "name": "Book of Eclipse"
+   },
+   {
+    "id": 35480699,
+    "name": "Book of Eclipse"
+   },
+   {
+    "id": 59514116,
+    "name": "Secrets of Dark Magic"
+   },
+   {
+    "id": 23020408,
+    "name": "Soul Servant"
+   },
+   {
+    "id": 22283204,
+    "name": "The Gaze of Timaeus"
+   },
+   {
+    "id": 22283204,
+    "name": "The Gaze of Timaeus"
+   },
+   {
+    "id": 24299458,
+    "name": "Forbidden Droplet"
+   },
+   {
+    "id": 30271097,
+    "name": "The Fallen & The Virtuous"
+   },
+   {
+    "id": 30271097,
+    "name": "The Fallen & The Virtuous"
+   },
+   {
+    "id": 41350417,
+    "name": "Dark Magical Curtain"
+   },
+   {
+    "id": 41350417,
+    "name": "Dark Magical Curtain"
+   },
+   {
+    "id": 41350417,
+    "name": "Dark Magical Curtain"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 40366667,
+    "name": "Dominus Impulse"
+   },
+   {
+    "id": 40366667,
+    "name": "Dominus Impulse"
+   },
+   {
+    "id": 40366667,
+    "name": "Dominus Impulse"
+   },
+   {
+    "id": 71440209,
+    "name": "Dark Magic Talisman"
+   },
+   {
+    "id": 59400890,
+    "name": "Dark Magician of Destruction"
+   },
+   {
+    "id": 37818794,
+    "name": "Red-Eyes Dark Dragoon"
+   },
+   {
+    "id": 87746184,
+    "name": "Albion the Branded Dragon"
+   },
+   {
+    "id": 85059922,
+    "name": "Master of Chaos"
+   },
+   {
+    "id": 44146295,
+    "name": "Mirrorjade the Iceblade Dragon"
+   },
+   {
+    "id": 3410461,
+    "name": "Alba-Lenatus the Abyss Dragon"
+   },
+   {
+    "id": 70534340,
+    "name": "Lubellion the Searing Dragon"
+   },
+   {
+    "id": 51409648,
+    "name": "Rindbrumm the Striking Dragon"
+   },
+   {
+    "id": 89851827,
+    "name": "Secreterion Dragon"
+   },
+   {
+    "id": 76666602,
+    "name": "The Dragon that Devours the Dogma"
+   },
+   {
+    "id": 85899505,
+    "name": "Timaeus the United Magical Dragon"
+   },
+   {
+    "id": 33166263,
+    "name": "Hyperinvoked Aeon"
+   },
+   {
+    "id": 78397661,
+    "name": "Ecclesia and the Dark Dragon"
+   },
+   {
+    "id": 70369116,
+    "name": "Predaplant Verte Anaconda"
+   },
+   {
+    "id": 29301450,
+    "name": "S:P Little Knight"
+   }
+  ]
+ },
+ {
+  "file": "sacred-beast.jpg",
+  "deck_id": "a8998a71e41abda6",
+  "archetype": "Sacred Beast",
+  "format": "tcg",
+  "cards": [
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 59138498,
+    "name": "Martyr of the Sacred Beasts"
+   },
+   {
+    "id": 59138498,
+    "name": "Martyr of the Sacred Beasts"
+   },
+   {
+    "id": 59138498,
+    "name": "Martyr of the Sacred Beasts"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 22734799,
+    "name": "Summoner of the Sacred Beasts"
+   },
+   {
+    "id": 50251045,
+    "name": "Calamity of the Sacred Beasts - Hamon, Lord of Striking Thunder"
+   },
+   {
+    "id": 50251045,
+    "name": "Calamity of the Sacred Beasts - Hamon, Lord of Striking Thunder"
+   },
+   {
+    "id": 50251045,
+    "name": "Calamity of the Sacred Beasts - Hamon, Lord of Striking Thunder"
+   },
+   {
+    "id": 23856331,
+    "name": "Inferno of the Sacred Beasts - Uria, Lord of Searing Flames"
+   },
+   {
+    "id": 96345184,
+    "name": "Infinity of the Sacred Beasts - Raviel, Lord of Phantasms"
+   },
+   {
+    "id": 96345184,
+    "name": "Infinity of the Sacred Beasts - Raviel, Lord of Phantasms"
+   },
+   {
+    "id": 96345184,
+    "name": "Infinity of the Sacred Beasts - Raviel, Lord of Phantasms"
+   },
+   {
+    "id": 24203749,
+    "name": "The Great Gallant Bandit"
+   },
+   {
+    "id": 24203749,
+    "name": "The Great Gallant Bandit"
+   },
+   {
+    "id": 24203749,
+    "name": "The Great Gallant Bandit"
+   },
+   {
+    "id": 7044562,
+    "name": "Card of the Soul"
+   },
+   {
+    "id": 7044562,
+    "name": "Card of the Soul"
+   },
+   {
+    "id": 89753095,
+    "name": "Lightning Crash"
+   },
+   {
+    "id": 89753095,
+    "name": "Lightning Crash"
+   },
+   {
+    "id": 38776201,
+    "name": "Sacred Beasts Released"
+   },
+   {
+    "id": 38776201,
+    "name": "Sacred Beasts Released"
+   },
+   {
+    "id": 38776201,
+    "name": "Sacred Beasts Released"
+   },
+   {
+    "id": 65861210,
+    "name": "Fallen Paradise of the Sacred Beasts"
+   },
+   {
+    "id": 65861210,
+    "name": "Fallen Paradise of the Sacred Beasts"
+   },
+   {
+    "id": 1259915,
+    "name": "Sacred Beasts Thunderclap"
+   },
+   {
+    "id": 1259915,
+    "name": "Sacred Beasts Thunderclap"
+   },
+   {
+    "id": 1259915,
+    "name": "Sacred Beasts Thunderclap"
+   },
+   {
+    "id": 50147815,
+    "name": "Sacred Beasts Combined Assault"
+   },
+   {
+    "id": 15291624,
+    "name": "Thunder Dragon Colossus"
+   },
+   {
+    "id": 15291624,
+    "name": "Thunder Dragon Colossus"
+   },
+   {
+    "id": 7894706,
+    "name": "The Chaotic Phantasmal Sacred Beasts"
+   },
+   {
+    "id": 42410161,
+    "name": "Angelechy Shatranga"
+   },
+   {
+    "id": 98978921,
+    "name": "Link Spider"
+   },
+   {
+    "id": 41999284,
+    "name": "Linkuriboh"
+   },
+   {
+    "id": 2220237,
+    "name": "Secure Gardna"
+   },
+   {
+    "id": 94259633,
+    "name": "Relinquished Anima"
+   },
+   {
+    "id": 84121193,
+    "name": "Codebreaker Virus Swordsman"
+   },
+   {
+    "id": 13117073,
+    "name": "Barricadeborg Blocker"
+   },
+   {
+    "id": 29301450,
+    "name": "S:P Little Knight"
+   },
+   {
+    "id": 13536606,
+    "name": "V-LAN Hydra"
+   },
+   {
+    "id": 48736598,
+    "name": "Codebreaker Virus Berserker"
+   },
+   {
+    "id": 5043010,
+    "name": "Firewall Dragon"
+   },
+   {
+    "id": 13203964,
+    "name": "Perfectron Hydradrive Dragon"
+   },
+   {
+    "id": 49036338,
+    "name": "PSY-Frame Driver"
+   },
+   {
+    "id": 74203495,
+    "name": "PSY-Framegear Delta"
+   },
+   {
+    "id": 74203495,
+    "name": "PSY-Framegear Delta"
+   },
+   {
+    "id": 38814750,
+    "name": "PSY-Framegear Gamma"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 23856331,
+    "name": "Inferno of the Sacred Beasts - Uria, Lord of Searing Flames"
+   },
+   {
+    "id": 27204311,
+    "name": "Nibiru, the Primal Being"
+   },
+   {
+    "id": 7044562,
+    "name": "Card of the Soul"
+   },
+   {
+    "id": 66236707,
+    "name": "Gordian Slicer"
+   },
+   {
+    "id": 66236707,
+    "name": "Gordian Slicer"
+   },
+   {
+    "id": 66236707,
+    "name": "Gordian Slicer"
+   },
+   {
+    "id": 89753095,
+    "name": "Lightning Crash"
+   },
+   {
+    "id": 14883228,
+    "name": "Typhoon"
+   },
+   {
+    "id": 14883228,
+    "name": "Typhoon"
+   }
+  ]
+ },
+ {
+  "file": "dracotail.jpg",
+  "deck_id": "73f64bbc550d2194",
+  "archetype": "Dracotail",
+  "format": "genesys",
+  "cards": [
+   {
+    "id": 84477320,
+    "name": "Dracotail Phryxul"
+   },
+   {
+    "id": 79109599,
+    "name": "King of the Swamp"
+   },
+   {
+    "id": 79109599,
+    "name": "King of the Swamp"
+   },
+   {
+    "id": 16960120,
+    "name": "Kitchen Dragonmaid"
+   },
+   {
+    "id": 16960120,
+    "name": "Kitchen Dragonmaid"
+   },
+   {
+    "id": 16960120,
+    "name": "Kitchen Dragonmaid"
+   },
+   {
+    "id": 88453933,
+    "name": "Parlor Dragonmaid"
+   },
+   {
+    "id": 88453933,
+    "name": "Parlor Dragonmaid"
+   },
+   {
+    "id": 88453933,
+    "name": "Parlor Dragonmaid"
+   },
+   {
+    "id": 67750322,
+    "name": "Skull Meister"
+   },
+   {
+    "id": 67750322,
+    "name": "Skull Meister"
+   },
+   {
+    "id": 67750322,
+    "name": "Skull Meister"
+   },
+   {
+    "id": 32600024,
+    "name": "Chamber Dragonmaid"
+   },
+   {
+    "id": 75003700,
+    "name": "Dracotail Lukias"
+   },
+   {
+    "id": 75003700,
+    "name": "Dracotail Lukias"
+   },
+   {
+    "id": 75003700,
+    "name": "Dracotail Lukias"
+   },
+   {
+    "id": 1498449,
+    "name": "Dracotail Faimena"
+   },
+   {
+    "id": 46565218,
+    "name": "Santa Claws"
+   },
+   {
+    "id": 46565218,
+    "name": "Santa Claws"
+   },
+   {
+    "id": 46565218,
+    "name": "Santa Claws"
+   },
+   {
+    "id": 70871153,
+    "name": "Dracotail Urgula"
+   },
+   {
+    "id": 70871153,
+    "name": "Dracotail Urgula"
+   },
+   {
+    "id": 44482554,
+    "name": "Dracotail Pan"
+   },
+   {
+    "id": 44482554,
+    "name": "Dracotail Pan"
+   },
+   {
+    "id": 15848542,
+    "name": "Dragonmaid Lorpar"
+   },
+   {
+    "id": 42055234,
+    "name": "Dragonmaid Tinkhec"
+   },
+   {
+    "id": 62002838,
+    "name": "Dark End Evaporation Dragon"
+   },
+   {
+    "id": 35614780,
+    "name": "Light End Sublimation Dragon"
+   },
+   {
+    "id": 24094653,
+    "name": "Polymerization"
+   },
+   {
+    "id": 24094653,
+    "name": "Polymerization"
+   },
+   {
+    "id": 40110009,
+    "name": "Dragonmaid Changeover"
+   },
+   {
+    "id": 78231355,
+    "name": "Dragonmaid Hospitality"
+   },
+   {
+    "id": 6153210,
+    "name": "Ketu Dracotail"
+   },
+   {
+    "id": 32548318,
+    "name": "Rahu Dracotail"
+   },
+   {
+    "id": 32548318,
+    "name": "Rahu Dracotail"
+   },
+   {
+    "id": 25789292,
+    "name": "Forbidden Chalice"
+   },
+   {
+    "id": 57416183,
+    "name": "Dragonmaid Tidying"
+   },
+   {
+    "id": 5431722,
+    "name": "Dracotail Flame"
+   },
+   {
+    "id": 69932023,
+    "name": "Dracotail Horn"
+   },
+   {
+    "id": 80208225,
+    "name": "Dracotail Sting"
+   },
+   {
+    "id": 42125140,
+    "name": "Dracotail Shaulas"
+   },
+   {
+    "id": 42125140,
+    "name": "Dracotail Shaulas"
+   },
+   {
+    "id": 79755671,
+    "name": "Dracotail Gulamel"
+   },
+   {
+    "id": 79755671,
+    "name": "Dracotail Gulamel"
+   },
+   {
+    "id": 13735899,
+    "name": "Mysterion the Dragon Crown"
+   },
+   {
+    "id": 72578374,
+    "name": "Khaos Starsource Dragon"
+   },
+   {
+    "id": 72578374,
+    "name": "Khaos Starsource Dragon"
+   },
+   {
+    "id": 48658295,
+    "name": "Lady's Dragonmaid"
+   },
+   {
+    "id": 70538272,
+    "name": "Filia Regis"
+   },
+   {
+    "id": 33760966,
+    "name": "Dracotail Arthalion"
+   },
+   {
+    "id": 89851827,
+    "name": "Secreterion Dragon"
+   },
+   {
+    "id": 41232647,
+    "name": "House Dragonmaid"
+   },
+   {
+    "id": 41232647,
+    "name": "House Dragonmaid"
+   },
+   {
+    "id": 24799107,
+    "name": "Dragonmaid Sheou"
+   },
+   {
+    "id": 24799107,
+    "name": "Dragonmaid Sheou"
+   },
+   {
+    "id": 78783557,
+    "name": "Veidos the Eruption Dragon of Extinction"
+   },
+   {
+    "id": 78783557,
+    "name": "Veidos the Eruption Dragon of Extinction"
+   },
+   {
+    "id": 78783557,
+    "name": "Veidos the Eruption Dragon of Extinction"
+   },
+   {
+    "id": 42314669,
+    "name": "Soundproofed"
+   },
+   {
+    "id": 42314669,
+    "name": "Soundproofed"
+   },
+   {
+    "id": 42314669,
+    "name": "Soundproofed"
+   },
+   {
+    "id": 66236707,
+    "name": "Gordian Slicer"
+   },
+   {
+    "id": 66236707,
+    "name": "Gordian Slicer"
+   },
+   {
+    "id": 66236707,
+    "name": "Gordian Slicer"
+   },
+   {
+    "id": 14883228,
+    "name": "Typhoon"
+   },
+   {
+    "id": 14883228,
+    "name": "Typhoon"
+   },
+   {
+    "id": 14883228,
+    "name": "Typhoon"
+   },
+   {
+    "id": 34694160,
+    "name": "The Eye of Truth"
+   },
+   {
+    "id": 34694160,
+    "name": "The Eye of Truth"
+   },
+   {
+    "id": 34694160,
+    "name": "The Eye of Truth"
+   }
+  ]
+ }
+]

@@ -1,0 +1,213 @@
+# ygo101 card detector
+
+The card scanner behind "scan cards" on [ygo101.com](https://ygo101.com): it finds Yu-Gi-Oh!
+cards in a photo or screenshot and names them. ygo101.com runs this source, unmodified, at the
+commit of each release of this repository.
+
+- **Licence:** AGPL-3.0-or-later (`LICENSE`); third-party notices in `NOTICE`.
+- Card detection and classification: [HichTala/draw2](https://github.com/HichTala/draw2)
+  (code and models, AGPL-3.0) on [Ultralytics YOLO](https://github.com/ultralytics/ultralytics)
+  (AGPL-3.0); the optional nearest-neighbour index embeds with
+  [google/vit-base-patch16-224-in21k](https://huggingface.co/google/vit-base-patch16-224-in21k) (Apache-2.0).
+- Card names and ids: [YGOPRODeck](https://ygoprodeck.com).
+
+---
+
+Yu-Gi-Oh! card detection and identification. Two ways to integrate:
+
+- **Python module** — import `detector` directly in your code
+- **REST API** — FastAPI service for image uploads and async YouTube jobs
+
+Pipeline: YOLO v11 OBB detection → perspective warp → ViT nearest-neighbor classification.
+
+## Installation
+
+```bash
+cd ygo-card-detector
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e .
+```
+
+## Python Module
+
+```python
+from detector import detect, detect_youtube
+
+# Image (file path, numpy BGR array, or PIL Image)
+result = detect("screenshot.png")
+for card in result["cards"]:
+    print(card["name"], card["conf"])
+# result["image"] — annotated RGB numpy array
+
+# YouTube video
+def on_progress(progress, cards):
+    print(f"{progress*100:.0f}% — {len(cards)} cards found", end="\r")
+
+cards = detect_youtube(
+    "https://www.youtube.com/watch?v=...",
+    frame_step=15,          # check every Nth frame (default: YGO_FRAME_STEP or 30)
+    on_progress=on_progress,
+)
+for card in cards:
+    print(card["name"], card["conf"])
+```
+
+See `example.py` for a runnable script.
+
+## REST API
+
+Requires Redis for YouTube job tracking.
+
+> **Internal service.** In production only `ygo101-api` reaches it: the API proxies `/card-detector/*` to any signed-in user (and `/admin/card-detector/stats` to admins only); the detector publishes no port and sends no CORS headers. When `DETECTOR_INTERNAL_SECRET` is set, every request except `GET /health` must carry it in `X-Internal-Secret` (the API proxy adds it); otherwise it gets `401` before its body is read. A declared body over 51 MB gets `413` before it is read; a streamed (chunked) body is cut off with `413` as soon as it passes 51 MB.
+
+```bash
+source .venv/bin/activate
+python api.py
+# → http://localhost:8000
+# → http://localhost:8000/docs  (Swagger UI)
+```
+
+Or via Makefile from the ygo root:
+
+```bash
+make start_card_detector
+```
+
+### `POST /detect`
+
+```bash
+curl -X POST "http://localhost:8000/detect?min_conf=15" -F "file=@screenshot.png" \
+  -H "X-Internal-Secret: $DETECTOR_INTERNAL_SECRET"   # only when the secret is set
+```
+
+`min_conf` (optional, 0-100, default `YGO_MIN_RESOLVE_CONF`) is the floor for `resolved`; `/detect/async` takes it as a query parameter and `/detect/youtube` in the JSON body.
+
+`/detect/async` grid-slices Neuron deck exports; pass `?neuron=false` to run plain `detect()` like sync `/detect` (photos, where a dark top could be misread as an export). Prefer it for multi-card images: on the prod CPU a 55-card image takes about 40 s, close to the proxy's 60 s timeout.
+
+Each card has:
+
+| Field | Meaning |
+|-------|---------|
+| `card_id` | Catalogue card id. Alternate arts are mapped back to their card (needs the id map, see below). |
+| `image_id` | The card art the classifier matched (label suffix). Equals `card_id` for a primary art. |
+| `conf` | Confidence, **0-100**. |
+| `resolved` | `true` when `card_id` is a catalogue card and `conf >= min_conf`: safe to treat as that card (e.g. add it to a collection). Clients should use this instead of their own threshold. |
+| `top_k` | Candidates `{name, conf}`. |
+| `section` | `main` / `extra` / `side` for Neuron deck exports (async jobs), else `null`. |
+
+```json
+{
+  "classifier": "ygo101-index",
+  "cards": [
+    {
+      "name": "Dark Magician",
+      "card_id": 46986414,
+      "image_id": 36996508,
+      "conf": 87.3,
+      "resolved": true,
+      "section": null,
+      "top_k": [
+        { "name": "Dark Magician", "conf": 87.3 },
+        { "name": "Dark Magician Girl", "conf": 4.1 }
+      ]
+    }
+  ]
+}
+```
+
+### `POST /detect/youtube`
+
+Returns a `job_id` immediately (HTTP 202). `frame_step` is optional.
+
+```bash
+curl -X POST http://localhost:8000/detect/youtube \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://www.youtube.com/watch?v=...", "frame_step": 15}'
+# → { "job_id": "abc-123" }
+```
+
+### `GET /jobs/{job_id}`
+
+Poll for progress. Cards are returned incrementally.
+
+```bash
+curl http://localhost:8000/jobs/abc-123
+```
+
+```json
+{
+  "job_id": "abc-123",
+  "status": "processing",
+  "progress": 0.42,
+  "cards": [{ "name": "Dark Magician", "conf": 87.3, "top_k": [...] }],
+  "error": null
+}
+```
+
+`status`: `pending` → `processing` → `done` / `failed`. Jobs expire after 2 hours.
+
+### `GET /health`
+
+```json
+{ "status": "ok", "classifier": "ygo101-index", "models_loaded": true, "id_map_entries": 13950 }
+```
+
+## Environment
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `REDIS_URL` | `redis://localhost:6379` | Redis connection (API only) |
+| `YGO_FRAME_STEP` | `30` | Default frame sampling for video |
+| `DETECTOR_INTERNAL_SECRET` | unset | Shared secret the API proxy sends in `X-Internal-Secret`. Unset = no check (transition only). |
+| `DETECTOR_INTERNAL_SECRET_PREVIOUS` | unset | Also accepted, for a rotation without downtime. |
+| `YGO_MIN_RESOLVE_CONF` | `15.0` | Default `min_conf` (0-100) for `resolved`. |
+| `YGO_ROTATION_RETRY_CONF` | `15.0` | `detect()` classifies every box upright; a box whose top-1 conf (0-100) is below this is also tried at 90/180/270 and the most confident orientation wins. |
+| `YGO_ID_MAP` | `index/id_map.json` | Image id -> card id map. Missing = `card_id` falls back to the image id. |
+| `YGO_CARDS_URL` / `YGO_CDN_BASE` | public ygo101 API / CDN | Build-time sources for the builders. |
+
+## Card id map
+
+Classifier labels end in an **image** id. `python build_id_map.py` fetches the card list once and writes
+`index/id_map.json` (`build_index.py` writes it too); the Docker build runs it. Without it, `card_id`
+is the image id, which is wrong for alternate arts, and `/health` shows `id_map_entries: 0`.
+
+## Custom card index (optional)
+
+Build a nearest-neighbor index from ygo101 card images (~30-60 min first run):
+
+```bash
+python build_index.py
+```
+
+The API and module auto-detect the index on startup and switch classifier automatically.
+
+## Files
+
+| File | What it does |
+|------|-------------|
+| `detector.py` | Core module — `detect()`, `detect_youtube()` |
+| `video.py` | YouTube download (shared yt-dlp options) and video frame sampling |
+| `api.py` | FastAPI service |
+| `app.py` | Demo app (Streamlit) — image, video, and YouTube UI |
+| `example.py` | Runnable usage examples |
+| `build_index.py` | Builds ygo101 nearest-neighbor index |
+| `build_dataset.py` | Packages card images as a HuggingFace dataset |
+| `build_id_map.py` | Builds the image id -> card id map |
+| `card_ids.py` | Loads the id map and resolves a label's image id to its card id |
+| `builder_common.py` | Card list fetch, CDN image download and label slug shared by the builders |
+| `bench/` | Regression bench: `python bench/bench.py` runs `detect()` on 4 ygo101 deck exports with known decklists (top-1, recall, timing; last numbers in `bench/results.json`). `make_exports.mjs` regenerates the images. |
+
+## Demo
+
+A Streamlit app (`app.py`) is included to try the detector without writing any code.
+
+```bash
+source .venv/bin/activate
+streamlit run app.py
+# → http://localhost:8501
+```
+
+Three tabs:
+- **Image** — upload a screenshot and see annotated bounding boxes + top predictions
+- **Video file** — upload a local clip, cards are identified frame by frame
+- **YouTube** — paste a URL, the video is downloaded and processed live

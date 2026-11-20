@@ -1,0 +1,456 @@
+{
+ "note": "bench/bench.py on Apple Silicon (MPS), HichTala/draw2 classifier, no id map. before = 56cf146 (rotation gate), after = every box classified + rotation retry under conf 15.",
+ "before": {
+  "summary": {
+   "top1": 0.2777777777777778,
+   "recall": 0.2740740740740741,
+   "ms_per_image": 693.75,
+   "ms_per_box": 10.277777777777779,
+   "decklist": 270,
+   "boxes": 270,
+   "cards": 79,
+   "correct": 75,
+   "resolved_correct": 74,
+   "ms": 2775
+  },
+  "images": [
+   {
+    "file": "snake-eye.jpg",
+    "decklist": 55,
+    "boxes": 55,
+    "cards": 24,
+    "correct": 24,
+    "resolved_correct": 24,
+    "ms": 788
+   },
+   {
+    "file": "dark-magician.jpg",
+    "decklist": 75,
+    "boxes": 75,
+    "cards": 19,
+    "correct": 19,
+    "resolved_correct": 18,
+    "ms": 712
+   },
+   {
+    "file": "sacred-beast.jpg",
+    "decklist": 70,
+    "boxes": 70,
+    "cards": 18,
+    "correct": 15,
+    "resolved_correct": 15,
+    "ms": 642
+   },
+   {
+    "file": "dracotail.jpg",
+    "decklist": 70,
+    "boxes": 70,
+    "cards": 18,
+    "correct": 17,
+    "resolved_correct": 17,
+    "ms": 633
+   }
+  ]
+ },
+ "after": {
+  "summary": {
+   "top1": 0.9555555555555556,
+   "recall": 0.9555555555555556,
+   "ms_per_image": 2038.0,
+   "ms_per_box": 30.192592592592593,
+   "decklist": 270,
+   "boxes": 270,
+   "cards": 270,
+   "correct": 258,
+   "resolved_correct": 258,
+   "ms": 8152
+  },
+  "images": [
+   {
+    "file": "snake-eye.jpg",
+    "decklist": 55,
+    "boxes": 55,
+    "cards": 55,
+    "correct": 54,
+    "resolved_correct": 54,
+    "ms": 1524
+   },
+   {
+    "file": "dark-magician.jpg",
+    "decklist": 75,
+    "boxes": 75,
+    "cards": 75,
+    "correct": 71,
+    "resolved_correct": 71,
+    "ms": 2320
+   },
+   {
+    "file": "sacred-beast.jpg",
+    "decklist": 70,
+    "boxes": 70,
+    "cards": 70,
+    "correct": 63,
+    "resolved_correct": 63,
+    "ms": 2418
+   },
+   {
+    "file": "dracotail.jpg",
+    "decklist": 70,
+    "boxes": 70,
+    "cards": 70,
+    "correct": 70,
+    "resolved_correct": 70,
+    "ms": 1890
+   }
+  ]
+ },
+ "small_boxes_2026_11_20": {
+  "note": "bench/bench.py --scales 1,0.5,0.35 on Apple Silicon (MPS). before = bb8b21f..790ab21 (floor 15 for every box), after = floor 6 for 55-90 px boxes + blur sigma 1.5 under 90 px. Precision of resolved cards (name in the decklist): half size 98%, ~44 px 100%.",
+  "before": [
+   {
+    "scale": 1.0,
+    "summary": {
+     "top1": 0.9555555555555556,
+     "recall": 0.9555555555555556,
+     "ms_per_image": 2026.25,
+     "ms_per_box": 30.01851851851852,
+     "decklist": 270,
+     "boxes": 270,
+     "cards": 270,
+     "correct": 258,
+     "resolved_correct": 258,
+     "ms": 8105
+    },
+    "images": [
+     {
+      "file": "snake-eye.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 54,
+      "resolved_correct": 54,
+      "card_px": 125,
+      "ms": 1611
+     },
+     {
+      "file": "dark-magician.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 71,
+      "resolved_correct": 71,
+      "card_px": 126,
+      "ms": 2277
+     },
+     {
+      "file": "sacred-beast.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 63,
+      "resolved_correct": 63,
+      "card_px": 128,
+      "ms": 2340
+     },
+     {
+      "file": "dracotail.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 70,
+      "resolved_correct": 70,
+      "card_px": 127,
+      "ms": 1877
+     }
+    ]
+   },
+   {
+    "scale": 0.5,
+    "summary": {
+     "top1": 0.9333333333333333,
+     "recall": 0.5148148148148148,
+     "ms_per_image": 4326.5,
+     "ms_per_box": 64.0962962962963,
+     "decklist": 270,
+     "boxes": 270,
+     "cards": 270,
+     "correct": 252,
+     "resolved_correct": 139,
+     "ms": 17306
+    },
+    "images": [
+     {
+      "file": "snake-eye.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 51,
+      "resolved_correct": 31,
+      "card_px": 63,
+      "ms": 3287
+     },
+     {
+      "file": "dark-magician.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 71,
+      "resolved_correct": 47,
+      "card_px": 64,
+      "ms": 4284
+     },
+     {
+      "file": "sacred-beast.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 63,
+      "resolved_correct": 24,
+      "card_px": 64,
+      "ms": 5325
+     },
+     {
+      "file": "dracotail.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 67,
+      "resolved_correct": 37,
+      "card_px": 64,
+      "ms": 4410
+     }
+    ]
+   },
+   {
+    "scale": 0.35,
+    "summary": {
+     "top1": 0.5333333333333333,
+     "recall": 0.0962962962962963,
+     "ms_per_image": 6499.5,
+     "ms_per_box": 96.28888888888889,
+     "decklist": 270,
+     "boxes": 270,
+     "cards": 270,
+     "correct": 144,
+     "resolved_correct": 26,
+     "ms": 25998
+    },
+    "images": [
+     {
+      "file": "snake-eye.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 34,
+      "resolved_correct": 4,
+      "card_px": 44,
+      "ms": 5385
+     },
+     {
+      "file": "dark-magician.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 48,
+      "resolved_correct": 12,
+      "card_px": 44,
+      "ms": 6616
+     },
+     {
+      "file": "sacred-beast.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 31,
+      "resolved_correct": 5,
+      "card_px": 45,
+      "ms": 7100
+     },
+     {
+      "file": "dracotail.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 31,
+      "resolved_correct": 5,
+      "card_px": 45,
+      "ms": 6897
+     }
+    ]
+   }
+  ],
+  "after": [
+   {
+    "scale": 1.0,
+    "summary": {
+     "top1": 0.9555555555555556,
+     "recall": 0.9555555555555556,
+     "ms_per_image": 2557.25,
+     "ms_per_box": 37.885185185185186,
+     "decklist": 270,
+     "boxes": 270,
+     "cards": 270,
+     "correct": 258,
+     "resolved_correct": 258,
+     "ms": 10229
+    },
+    "images": [
+     {
+      "file": "snake-eye.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 54,
+      "resolved_correct": 54,
+      "card_px": 125,
+      "ms": 1999
+     },
+     {
+      "file": "dark-magician.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 71,
+      "resolved_correct": 71,
+      "card_px": 126,
+      "ms": 2849
+     },
+     {
+      "file": "sacred-beast.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 63,
+      "resolved_correct": 63,
+      "card_px": 128,
+      "ms": 2989
+     },
+     {
+      "file": "dracotail.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 70,
+      "resolved_correct": 70,
+      "card_px": 127,
+      "ms": 2392
+     }
+    ]
+   },
+   {
+    "scale": 0.5,
+    "summary": {
+     "top1": 0.9296296296296296,
+     "recall": 0.737037037037037,
+     "ms_per_image": 5580.5,
+     "ms_per_box": 82.67407407407407,
+     "decklist": 270,
+     "boxes": 270,
+     "cards": 270,
+     "correct": 251,
+     "resolved_correct": 199,
+     "ms": 22322
+    },
+    "images": [
+     {
+      "file": "snake-eye.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 51,
+      "resolved_correct": 46,
+      "card_px": 63,
+      "ms": 3599
+     },
+     {
+      "file": "dark-magician.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 71,
+      "resolved_correct": 57,
+      "card_px": 64,
+      "ms": 5305
+     },
+     {
+      "file": "sacred-beast.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 62,
+      "resolved_correct": 50,
+      "card_px": 64,
+      "ms": 6875
+     },
+     {
+      "file": "dracotail.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 67,
+      "resolved_correct": 46,
+      "card_px": 64,
+      "ms": 6543
+     }
+    ]
+   },
+   {
+    "scale": 0.35,
+    "summary": {
+     "top1": 0.5740740740740741,
+     "recall": 0.12222222222222222,
+     "ms_per_image": 9061.75,
+     "ms_per_box": 134.24814814814815,
+     "decklist": 270,
+     "boxes": 270,
+     "cards": 270,
+     "correct": 155,
+     "resolved_correct": 33,
+     "ms": 36247
+    },
+    "images": [
+     {
+      "file": "snake-eye.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 38,
+      "resolved_correct": 5,
+      "card_px": 44,
+      "ms": 8625
+     },
+     {
+      "file": "dark-magician.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 49,
+      "resolved_correct": 14,
+      "card_px": 44,
+      "ms": 10163
+     },
+     {
+      "file": "sacred-beast.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 33,
+      "resolved_correct": 7,
+      "card_px": 45,
+      "ms": 9228
+     },
+     {
+      "file": "dracotail.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 35,
+      "resolved_correct": 7,
+      "card_px": 45,
+      "ms": 8231
+     }
+    ]
+   }
+  ]
+ }
+}

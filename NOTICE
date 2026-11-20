@@ -1,0 +1,13 @@
+ygo101 card detector
+Copyright (C) the ygo101 contributors. Licensed under the GNU Affero General Public License,
+version 3 or (at your option) any later version. See LICENSE.
+
+This program uses:
+- HichTala/draw2 (https://github.com/HichTala/draw2) code and model weights, AGPL-3.0.
+- Ultralytics YOLO (https://github.com/ultralytics/ultralytics), AGPL-3.0.
+- google/vit-base-patch16-224-in21k (https://huggingface.co/google/vit-base-patch16-224-in21k), Apache-2.0.
+- Card data from YGOPRODeck (https://ygoprodeck.com).
+Other Python dependencies are listed in requirements.txt with their own licences.
+
+Yu-Gi-Oh! card names and images are (C) Konami. This project is not affiliated with or endorsed
+by Konami.
