@@ -1110,5 +1110,3149 @@
     "name": "The Eye of Truth"
    }
   ]
+ },
+ {
+  "file": "mathmech.jpg",
+  "deck_id": "ae32e9e09550ef5f",
+  "archetype": "Mathmech",
+  "format": "md",
+  "cards": [
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 2347477,
+    "name": "Micro Coder"
+   },
+   {
+    "id": 66102515,
+    "name": "Kurikurinku @Ignister"
+   },
+   {
+    "id": 14965712,
+    "name": "Kuriboh - Multiply!"
+   },
+   {
+    "id": 14965712,
+    "name": "Kuriboh - Multiply!"
+   },
+   {
+    "id": 14965712,
+    "name": "Kuriboh - Multiply!"
+   },
+   {
+    "id": 23434538,
+    "name": "Maxx \"C\""
+   },
+   {
+    "id": 15808381,
+    "name": "Achichi @Ignister"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 30118811,
+    "name": "Backup @Ignister"
+   },
+   {
+    "id": 30118811,
+    "name": "Backup @Ignister"
+   },
+   {
+    "id": 30118811,
+    "name": "Backup @Ignister"
+   },
+   {
+    "id": 27182739,
+    "name": "Mathmech Sigma"
+   },
+   {
+    "id": 16360142,
+    "name": "Mathmech Subtraction"
+   },
+   {
+    "id": 16020923,
+    "name": "Pikari @Ignister"
+   },
+   {
+    "id": 16020923,
+    "name": "Pikari @Ignister"
+   },
+   {
+    "id": 17946349,
+    "name": "Mathmech Diameter"
+   },
+   {
+    "id": 36521307,
+    "name": "Mathmech Circular"
+   },
+   {
+    "id": 36521307,
+    "name": "Mathmech Circular"
+   },
+   {
+    "id": 36521307,
+    "name": "Mathmech Circular"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 3723262,
+    "name": "Wizard @Ignister"
+   },
+   {
+    "id": 71278040,
+    "name": "Parallel eXceed"
+   },
+   {
+    "id": 71278040,
+    "name": "Parallel eXceed"
+   },
+   {
+    "id": 27204311,
+    "name": "Nibiru, the Primal Being"
+   },
+   {
+    "id": 27204311,
+    "name": "Nibiru, the Primal Being"
+   },
+   {
+    "id": 79015062,
+    "name": "A.I. Connect"
+   },
+   {
+    "id": 57160136,
+    "name": "Cynet Mining"
+   },
+   {
+    "id": 6552971,
+    "name": "A.I. Meet You"
+   },
+   {
+    "id": 89558743,
+    "name": "Small World"
+   },
+   {
+    "id": 89558743,
+    "name": "Small World"
+   },
+   {
+    "id": 59054773,
+    "name": "Ignister A.I.Land"
+   },
+   {
+    "id": 65681983,
+    "name": "Crossout Designator"
+   },
+   {
+    "id": 87804365,
+    "name": "Mathmech Superfactorial"
+   },
+   {
+    "id": 7403341,
+    "name": "Cynet Conflict"
+   },
+   {
+    "id": 16926971,
+    "name": "Firewall Saber Dragon"
+   },
+   {
+    "id": 88021907,
+    "name": "Primathmech Laplacian"
+   },
+   {
+    "id": 85692042,
+    "name": "Primathmech Alembertian"
+   },
+   {
+    "id": 39138610,
+    "name": "Allied Code Talker @Ignister"
+   },
+   {
+    "id": 60303245,
+    "name": "Salamangreat Almiraj"
+   },
+   {
+    "id": 24842059,
+    "name": "Linguriboh"
+   },
+   {
+    "id": 74567889,
+    "name": "Dark Infant @Ignister"
+   },
+   {
+    "id": 30342076,
+    "name": "Link Decoder"
+   },
+   {
+    "id": 52698008,
+    "name": "Cyberse Wicckid"
+   },
+   {
+    "id": 59859086,
+    "name": "Splash Mage"
+   },
+   {
+    "id": 61668670,
+    "name": "G Golem Crystal Heart"
+   },
+   {
+    "id": 46947713,
+    "name": "Transcode Talker"
+   },
+   {
+    "id": 61245672,
+    "name": "Decode Talker Heatsoul"
+   },
+   {
+    "id": 86066372,
+    "name": "Accesscode Talker"
+   },
+   {
+    "id": 64211118,
+    "name": "Firewall Dragon Darkfluid - Neo Tempest Terahertz"
+   }
+  ]
+ },
+ {
+  "file": "branded.jpg",
+  "deck_id": "b8dfd737ddc82223",
+  "archetype": "Branded",
+  "format": "ocg",
+  "cards": [
+   {
+    "id": 46986420,
+    "name": "Dark Magician"
+   },
+   {
+    "id": 97631303,
+    "name": "Magicians' Souls"
+   },
+   {
+    "id": 36577931,
+    "name": "Despian Tragedy"
+   },
+   {
+    "id": 84477320,
+    "name": "Dracotail Phryxul"
+   },
+   {
+    "id": 7375867,
+    "name": "Dracotail Mululu"
+   },
+   {
+    "id": 68468459,
+    "name": "Fallen of Albaz"
+   },
+   {
+    "id": 62962630,
+    "name": "Aluber the Jester of Despia"
+   },
+   {
+    "id": 55273560,
+    "name": "Incredible Ecclesia, the Virtuous"
+   },
+   {
+    "id": 45484331,
+    "name": "Springans Kitt"
+   },
+   {
+    "id": 19096726,
+    "name": "Tri-Brigade Mercourier"
+   },
+   {
+    "id": 572850,
+    "name": "Tearlaments Scheiren"
+   },
+   {
+    "id": 95515789,
+    "name": "Blazing Cartesia, the Virtuous"
+   },
+   {
+    "id": 95515789,
+    "name": "Blazing Cartesia, the Virtuous"
+   },
+   {
+    "id": 95515789,
+    "name": "Blazing Cartesia, the Virtuous"
+   },
+   {
+    "id": 45883110,
+    "name": "Guiding Quem, the Virtuous"
+   },
+   {
+    "id": 73819701,
+    "name": "Fallen of the White Dragon"
+   },
+   {
+    "id": 73819701,
+    "name": "Fallen of the White Dragon"
+   },
+   {
+    "id": 1498449,
+    "name": "Dracotail Faimena"
+   },
+   {
+    "id": 60242223,
+    "name": "Bystial Saronir"
+   },
+   {
+    "id": 60242223,
+    "name": "Bystial Saronir"
+   },
+   {
+    "id": 60242223,
+    "name": "Bystial Saronir"
+   },
+   {
+    "id": 24088928,
+    "name": "Skull Archfiend of Chaos"
+   },
+   {
+    "id": 55204071,
+    "name": "Gimmick Puppet Nightmare"
+   },
+   {
+    "id": 25451383,
+    "name": "Albion the Shrouded Dragon"
+   },
+   {
+    "id": 25451383,
+    "name": "Albion the Shrouded Dragon"
+   },
+   {
+    "id": 25451383,
+    "name": "Albion the Shrouded Dragon"
+   },
+   {
+    "id": 32731036,
+    "name": "The Bystial Lubellion"
+   },
+   {
+    "id": 82344137,
+    "name": "Phara the Primordial Goddess"
+   },
+   {
+    "id": 82344137,
+    "name": "Phara the Primordial Goddess"
+   },
+   {
+    "id": 82344137,
+    "name": "Phara the Primordial Goddess"
+   },
+   {
+    "id": 44001993,
+    "name": "Magician of Dark Chaos - Black Chaos"
+   },
+   {
+    "id": 75500286,
+    "name": "Gold Sarcophagus"
+   },
+   {
+    "id": 11110587,
+    "name": "That Grass Looks Greener"
+   },
+   {
+    "id": 6498706,
+    "name": "Fusion Deployment"
+   },
+   {
+    "id": 6498706,
+    "name": "Fusion Deployment"
+   },
+   {
+    "id": 6498706,
+    "name": "Fusion Deployment"
+   },
+   {
+    "id": 34995106,
+    "name": "Branded in White"
+   },
+   {
+    "id": 44362883,
+    "name": "Branded Fusion"
+   },
+   {
+    "id": 35269904,
+    "name": "Triple Tactics Thrust"
+   },
+   {
+    "id": 35269904,
+    "name": "Triple Tactics Thrust"
+   },
+   {
+    "id": 35269904,
+    "name": "Triple Tactics Thrust"
+   },
+   {
+    "id": 6153210,
+    "name": "Ketu Dracotail"
+   },
+   {
+    "id": 32548318,
+    "name": "Rahu Dracotail"
+   },
+   {
+    "id": 33599853,
+    "name": "Light and Darkness Ritual"
+   },
+   {
+    "id": 18973184,
+    "name": "Branded Lost"
+   },
+   {
+    "id": 59514116,
+    "name": "Secrets of Dark Magic"
+   },
+   {
+    "id": 36637374,
+    "name": "Branded Opening"
+   },
+   {
+    "id": 36637374,
+    "name": "Branded Opening"
+   },
+   {
+    "id": 36637374,
+    "name": "Branded Opening"
+   },
+   {
+    "id": 29948294,
+    "name": "Branded in High Spirits"
+   },
+   {
+    "id": 29948294,
+    "name": "Branded in High Spirits"
+   },
+   {
+    "id": 29948294,
+    "name": "Branded in High Spirits"
+   },
+   {
+    "id": 82738008,
+    "name": "Branded in Red"
+   },
+   {
+    "id": 22283204,
+    "name": "The Gaze of Timaeus"
+   },
+   {
+    "id": 30271097,
+    "name": "The Fallen & The Virtuous"
+   },
+   {
+    "id": 41350417,
+    "name": "Dark Magical Curtain"
+   },
+   {
+    "id": 41350417,
+    "name": "Dark Magical Curtain"
+   },
+   {
+    "id": 41350417,
+    "name": "Dark Magical Curtain"
+   },
+   {
+    "id": 43331750,
+    "name": "Fusion Duplication"
+   },
+   {
+    "id": 17751597,
+    "name": "Branded Retribution"
+   },
+   {
+    "id": 37818794,
+    "name": "Red-Eyes Dark Dragoon"
+   },
+   {
+    "id": 41373230,
+    "name": "Titaniklad the Ash Dragon"
+   },
+   {
+    "id": 87746184,
+    "name": "Albion the Branded Dragon"
+   },
+   {
+    "id": 72272462,
+    "name": "Despian Quaeritis"
+   },
+   {
+    "id": 85059922,
+    "name": "Master of Chaos"
+   },
+   {
+    "id": 70534340,
+    "name": "Lubellion the Searing Dragon"
+   },
+   {
+    "id": 44146295,
+    "name": "Mirrorjade the Iceblade Dragon"
+   },
+   {
+    "id": 3410461,
+    "name": "Alba-Lenatus the Abyss Dragon"
+   },
+   {
+    "id": 24915933,
+    "name": "Granguignol the Dusk Dragon"
+   },
+   {
+    "id": 38811586,
+    "name": "Albion the Sanctifire Dragon"
+   },
+   {
+    "id": 72578374,
+    "name": "Khaos Starsource Dragon"
+   },
+   {
+    "id": 33760966,
+    "name": "Dracotail Arthalion"
+   },
+   {
+    "id": 59400890,
+    "name": "Dark Magician of Destruction"
+   },
+   {
+    "id": 11321089,
+    "name": "Guardian Chimera"
+   },
+   {
+    "id": 78397661,
+    "name": "Ecclesia and the Dark Dragon"
+   }
+  ]
+ },
+ {
+  "file": "harpie-amazoness.jpg",
+  "deck_id": "1107bb1384217225",
+  "archetype": "Harpie/Amazoness",
+  "format": "ocg",
+  "cards": [
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 23434538,
+    "name": "Maxx \"C\""
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 84539520,
+    "name": "Amazoness Princess"
+   },
+   {
+    "id": 73642296,
+    "name": "Ghost Belle & Haunted Mansion"
+   },
+   {
+    "id": 70612015,
+    "name": "Amazoness Spellcaster - Forbidden Spell Dance"
+   },
+   {
+    "id": 70612015,
+    "name": "Amazoness Spellcaster - Forbidden Spell Dance"
+   },
+   {
+    "id": 70612015,
+    "name": "Amazoness Spellcaster - Forbidden Spell Dance"
+   },
+   {
+    "id": 65302903,
+    "name": "Dominusteer Rosepamela"
+   },
+   {
+    "id": 65302903,
+    "name": "Dominusteer Rosepamela"
+   },
+   {
+    "id": 44618916,
+    "name": "Amazoness Fighter - Instant Kill Dance"
+   },
+   {
+    "id": 44618916,
+    "name": "Amazoness Fighter - Instant Kill Dance"
+   },
+   {
+    "id": 17101624,
+    "name": "Harpie Lady - Alluring Dance"
+   },
+   {
+    "id": 50486289,
+    "name": "Amazoness War Chief"
+   },
+   {
+    "id": 50486289,
+    "name": "Amazoness War Chief"
+   },
+   {
+    "id": 50486289,
+    "name": "Amazoness War Chief"
+   },
+   {
+    "id": 27204311,
+    "name": "Nibiru, the Primal Being"
+   },
+   {
+    "id": 27204311,
+    "name": "Nibiru, the Primal Being"
+   },
+   {
+    "id": 21899906,
+    "name": "Elegant Tri-Mirror"
+   },
+   {
+    "id": 57312333,
+    "name": "Amazoness Call"
+   },
+   {
+    "id": 57312333,
+    "name": "Amazoness Call"
+   },
+   {
+    "id": 57312333,
+    "name": "Amazoness Call"
+   },
+   {
+    "id": 57283005,
+    "name": "Harpie & Amazoness Rakshasa Formation"
+   },
+   {
+    "id": 57283005,
+    "name": "Harpie & Amazoness Rakshasa Formation"
+   },
+   {
+    "id": 71599345,
+    "name": "Power of the Duelist"
+   },
+   {
+    "id": 71599345,
+    "name": "Power of the Duelist"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 97045737,
+    "name": "Dominus Purge"
+   },
+   {
+    "id": 97045737,
+    "name": "Dominus Purge"
+   },
+   {
+    "id": 5059914,
+    "name": "Amazoness Dramatic Rescue"
+   },
+   {
+    "id": 5059914,
+    "name": "Amazoness Dramatic Rescue"
+   },
+   {
+    "id": 5059914,
+    "name": "Amazoness Dramatic Rescue"
+   },
+   {
+    "id": 90139089,
+    "name": "Amazoness Swordmaster"
+   },
+   {
+    "id": 90139089,
+    "name": "Amazoness Swordmaster"
+   },
+   {
+    "id": 23965033,
+    "name": "Amazoness Augusta"
+   },
+   {
+    "id": 37038993,
+    "name": "Puralis, the Purple Pyrotile"
+   },
+   {
+    "id": 12496261,
+    "name": "Dragunity Knight - Luin"
+   },
+   {
+    "id": 84815190,
+    "name": "Baronne de Fleur"
+   },
+   {
+    "id": 6983839,
+    "name": "Tornado Dragon"
+   },
+   {
+    "id": 66011101,
+    "name": "Number 60: Dugares the Timeless"
+   },
+   {
+    "id": 50277355,
+    "name": "Cross-Sheep"
+   },
+   {
+    "id": 22011594,
+    "name": "Necromancer of Dragon Magic"
+   },
+   {
+    "id": 65400671,
+    "name": "Crystron Halqifibrax Prism"
+   },
+   {
+    "id": 74997493,
+    "name": "Saryuja Skull Dread"
+   },
+   {
+    "id": 70522875,
+    "name": "Dragunity Lord - Georgius"
+   },
+   {
+    "id": 98127546,
+    "name": "Underworld Goddess of the Closed World"
+   },
+   {
+    "id": 13203964,
+    "name": "Perfectron Hydradrive Dragon"
+   }
+  ]
+ },
+ {
+  "file": "artmage.jpg",
+  "deck_id": "284819fe287608f9",
+  "archetype": "Artmage",
+  "format": "tcg",
+  "cards": [
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 23829452,
+    "name": "Artmage Power Patron"
+   },
+   {
+    "id": 23829452,
+    "name": "Artmage Power Patron"
+   },
+   {
+    "id": 97434754,
+    "name": "Artmage Litera"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 97556336,
+    "name": "Medius the Pure"
+   },
+   {
+    "id": 97556336,
+    "name": "Medius the Pure"
+   },
+   {
+    "id": 90875418,
+    "name": "Theorealized Medius"
+   },
+   {
+    "id": 60946049,
+    "name": "Artmage Graflare"
+   },
+   {
+    "id": 34541940,
+    "name": "Artmage Finmel"
+   },
+   {
+    "id": 34541940,
+    "name": "Artmage Finmel"
+   },
+   {
+    "id": 62368221,
+    "name": "Ars Magna the Corruption and the Purification"
+   },
+   {
+    "id": 36270527,
+    "name": "Ars Magna the Finite and the Infinite"
+   },
+   {
+    "id": 10266279,
+    "name": "Junoldo the Shadespirit Power Patron"
+   },
+   {
+    "id": 43871165,
+    "name": "Jupredo the Shademachine Power Patron"
+   },
+   {
+    "id": 17473466,
+    "name": "Nervedo the Shadebeast Power Patron"
+   },
+   {
+    "id": 17473466,
+    "name": "Nervedo the Shadebeast Power Patron"
+   },
+   {
+    "id": 24203749,
+    "name": "The Great Gallant Bandit"
+   },
+   {
+    "id": 24203749,
+    "name": "The Great Gallant Bandit"
+   },
+   {
+    "id": 24203749,
+    "name": "The Great Gallant Bandit"
+   },
+   {
+    "id": 70488851,
+    "name": "Vidolium the Unstable Power Patron of Unity"
+   },
+   {
+    "id": 70488851,
+    "name": "Vidolium the Unstable Power Patron of Unity"
+   },
+   {
+    "id": 74011784,
+    "name": "Artmage Varnish -Alteration-"
+   },
+   {
+    "id": 26237713,
+    "name": "Pendulum Treasure"
+   },
+   {
+    "id": 26237713,
+    "name": "Pendulum Treasure"
+   },
+   {
+    "id": 26237713,
+    "name": "Pendulum Treasure"
+   },
+   {
+    "id": 25661743,
+    "name": "Prohibited Power Patron Portal - Terminus"
+   },
+   {
+    "id": 36709484,
+    "name": "Theorealize Past Lull"
+   },
+   {
+    "id": 2729965,
+    "name": "Hey, Space Trunade!"
+   },
+   {
+    "id": 2729965,
+    "name": "Hey, Space Trunade!"
+   },
+   {
+    "id": 2729965,
+    "name": "Hey, Space Trunade!"
+   },
+   {
+    "id": 74733322,
+    "name": "Artmage Academic Arcane Arts Acropolis"
+   },
+   {
+    "id": 1122030,
+    "name": "Artmage Vandalism -Assault-"
+   },
+   {
+    "id": 37279096,
+    "name": "Ars Magna \"Citrinitas\""
+   },
+   {
+    "id": 37279096,
+    "name": "Ars Magna \"Citrinitas\""
+   },
+   {
+    "id": 27285068,
+    "name": "Theorealize Liberation"
+   },
+   {
+    "id": 23599634,
+    "name": "Artmage Pact -Awakening-"
+   },
+   {
+    "id": 44654994,
+    "name": "Artmage Impasto -Recapture-"
+   },
+   {
+    "id": 53262004,
+    "name": "Odd-Eyes Vortex Dragon"
+   },
+   {
+    "id": 74631897,
+    "name": "Artmage Non-Finito"
+   },
+   {
+    "id": 74631897,
+    "name": "Artmage Non-Finito"
+   },
+   {
+    "id": 69946549,
+    "name": "Predaplant Dragostapelia"
+   },
+   {
+    "id": 27184601,
+    "name": "Artmage Diactorus"
+   },
+   {
+    "id": 53589300,
+    "name": "Nerva the Power Patron of Creation"
+   },
+   {
+    "id": 5914858,
+    "name": "Junora the Power Patron of Tuning"
+   },
+   {
+    "id": 16691074,
+    "name": "Odd-Eyes Absolute Dragon"
+   },
+   {
+    "id": 63767246,
+    "name": "Number 38: Hope Harbinger Dragon Titanic Galaxy"
+   },
+   {
+    "id": 8264361,
+    "name": "Dharc the Dark Charmer, Gloomy"
+   },
+   {
+    "id": 22125101,
+    "name": "Beyond the Pendulum"
+   },
+   {
+    "id": 98462037,
+    "name": "Sky Striker Ace - Azalea"
+   },
+   {
+    "id": 29301450,
+    "name": "S:P Little Knight"
+   },
+   {
+    "id": 31822037,
+    "name": "Purification Power Patron"
+   },
+   {
+    "id": 4063756,
+    "name": "Mediclius the Extraordinary Power Patron"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 99753860,
+    "name": "Ars Magna the Division and the Union"
+   },
+   {
+    "id": 10000080,
+    "name": "The Winged Dragon of Ra - Sphere Mode"
+   },
+   {
+    "id": 98476659,
+    "name": "Pot of Sloth"
+   },
+   {
+    "id": 98476659,
+    "name": "Pot of Sloth"
+   },
+   {
+    "id": 14883228,
+    "name": "Typhoon"
+   },
+   {
+    "id": 14883228,
+    "name": "Typhoon"
+   },
+   {
+    "id": 14883228,
+    "name": "Typhoon"
+   },
+   {
+    "id": 90728287,
+    "name": "Ars Magna \"Philosophorum\""
+   }
+  ]
+ },
+ {
+  "file": "blue-eyes.jpg",
+  "deck_id": "5693946c2e15aacc",
+  "archetype": "Blue-Eyes",
+  "format": "tcg",
+  "cards": [
+   {
+    "id": 89631139,
+    "name": "Blue-Eyes White Dragon"
+   },
+   {
+    "id": 89631139,
+    "name": "Blue-Eyes White Dragon"
+   },
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 8240199,
+    "name": "Sage with Eyes of Blue"
+   },
+   {
+    "id": 8240199,
+    "name": "Sage with Eyes of Blue"
+   },
+   {
+    "id": 8240199,
+    "name": "Sage with Eyes of Blue"
+   },
+   {
+    "id": 17947697,
+    "name": "Maiden of White"
+   },
+   {
+    "id": 17947697,
+    "name": "Maiden of White"
+   },
+   {
+    "id": 17947697,
+    "name": "Maiden of White"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 63198739,
+    "name": "Primite Dragon Ether Beryl"
+   },
+   {
+    "id": 33854624,
+    "name": "Bystial Magnamhut"
+   },
+   {
+    "id": 30397786,
+    "name": "Blue-Eyes White Dragon, the White Phantom Beast"
+   },
+   {
+    "id": 67886895,
+    "name": "Deep-Eyes White Dragon, the Blue Abyss"
+   },
+   {
+    "id": 67886895,
+    "name": "Deep-Eyes White Dragon, the Blue Abyss"
+   },
+   {
+    "id": 67886895,
+    "name": "Deep-Eyes White Dragon, the Blue Abyss"
+   },
+   {
+    "id": 17725109,
+    "name": "Roar of the Blue-Eyed Dragons"
+   },
+   {
+    "id": 80326401,
+    "name": "Wishes for Eyes of Blue"
+   },
+   {
+    "id": 80326401,
+    "name": "Wishes for Eyes of Blue"
+   },
+   {
+    "id": 80326401,
+    "name": "Wishes for Eyes of Blue"
+   },
+   {
+    "id": 93437091,
+    "name": "Bingo Machine, Go!!!"
+   },
+   {
+    "id": 84211599,
+    "name": "Pot of Prosperity"
+   },
+   {
+    "id": 24382602,
+    "name": "Mausoleum of White"
+   },
+   {
+    "id": 56506740,
+    "name": "Primite Lordly Lode"
+   },
+   {
+    "id": 56506740,
+    "name": "Primite Lordly Lode"
+   },
+   {
+    "id": 56506740,
+    "name": "Primite Lordly Lode"
+   },
+   {
+    "id": 29095457,
+    "name": "Primite Drillbeam"
+   },
+   {
+    "id": 43219114,
+    "name": "Majesty of the White Dragons"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 97045737,
+    "name": "Dominus Purge"
+   },
+   {
+    "id": 97045737,
+    "name": "Dominus Purge"
+   },
+   {
+    "id": 97045737,
+    "name": "Dominus Purge"
+   },
+   {
+    "id": 62089826,
+    "name": "True Light"
+   },
+   {
+    "id": 11443677,
+    "name": "Blue-Eyes Tyrant Dragon"
+   },
+   {
+    "id": 56532353,
+    "name": "Neo Blue-Eyes Ultimate Dragon"
+   },
+   {
+    "id": 43321985,
+    "name": "Ancient Fairy Life Dragon"
+   },
+   {
+    "id": 59822133,
+    "name": "Blue-Eyes Spirit Dragon"
+   },
+   {
+    "id": 59822133,
+    "name": "Blue-Eyes Spirit Dragon"
+   },
+   {
+    "id": 10515412,
+    "name": "Lightstorm Dragon"
+   },
+   {
+    "id": 60465049,
+    "name": "Psychic End Punisher"
+   },
+   {
+    "id": 26268488,
+    "name": "Stardust Sifr Divine Dragon"
+   },
+   {
+    "id": 63436931,
+    "name": "Crimson Dragon"
+   },
+   {
+    "id": 89604813,
+    "name": "Blue-Eyes Ultimate Spirit Dragon"
+   },
+   {
+    "id": 93039339,
+    "name": "Super Starslayer TY-PHON - Sky Crisis"
+   },
+   {
+    "id": 42097666,
+    "name": "Spirit with Eyes of Blue"
+   },
+   {
+    "id": 42097666,
+    "name": "Spirit with Eyes of Blue"
+   },
+   {
+    "id": 24361622,
+    "name": "Hieratic Seal of the Heavenly Spheres"
+   },
+   {
+    "id": 24361622,
+    "name": "Hieratic Seal of the Heavenly Spheres"
+   },
+   {
+    "id": 49036338,
+    "name": "PSY-Frame Driver"
+   },
+   {
+    "id": 38814750,
+    "name": "PSY-Framegear Gamma"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 24203749,
+    "name": "The Great Gallant Bandit"
+   },
+   {
+    "id": 24203749,
+    "name": "The Great Gallant Bandit"
+   },
+   {
+    "id": 24203749,
+    "name": "The Great Gallant Bandit"
+   },
+   {
+    "id": 41420027,
+    "name": "Solemn Judgment"
+   },
+   {
+    "id": 84749824,
+    "name": "Solemn Warning"
+   },
+   {
+    "id": 84749824,
+    "name": "Solemn Warning"
+   },
+   {
+    "id": 84749824,
+    "name": "Solemn Warning"
+   }
+  ]
+ },
+ {
+  "file": "witchcrafter.jpg",
+  "deck_id": "4fcfaadcf6d90b9c",
+  "archetype": "Witchcrafter",
+  "format": "genesys",
+  "cards": [
+   {
+    "id": 64756282,
+    "name": "Witchcrafter Genni"
+   },
+   {
+    "id": 7656689,
+    "name": "Genni, the Maid of Endymion"
+   },
+   {
+    "id": 59851535,
+    "name": "Witchcrafter Potterie"
+   },
+   {
+    "id": 70686400,
+    "name": "Witchcrafter Terracottan"
+   },
+   {
+    "id": 21744288,
+    "name": "Witchcrafter Schmietta"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 875572,
+    "name": "Crowley, the Gifted Magistus"
+   },
+   {
+    "id": 96228804,
+    "name": "Regulus, the Prince of Endymion"
+   },
+   {
+    "id": 96228804,
+    "name": "Regulus, the Prince of Endymion"
+   },
+   {
+    "id": 96228804,
+    "name": "Regulus, the Prince of Endymion"
+   },
+   {
+    "id": 22623509,
+    "name": "Verre, the Maid of Endymion"
+   },
+   {
+    "id": 6071005,
+    "name": "Witchcrafter Marka"
+   },
+   {
+    "id": 6071005,
+    "name": "Witchcrafter Marka"
+   },
+   {
+    "id": 84523092,
+    "name": "Witchcrafter Haine"
+   },
+   {
+    "id": 21522601,
+    "name": "Witchcrafter Madame Verre"
+   },
+   {
+    "id": 57916305,
+    "name": "Witchcrafter Creation"
+   },
+   {
+    "id": 57916305,
+    "name": "Witchcrafter Creation"
+   },
+   {
+    "id": 57916305,
+    "name": "Witchcrafter Creation"
+   },
+   {
+    "id": 38943357,
+    "name": "Spell Power Mastery"
+   },
+   {
+    "id": 38943357,
+    "name": "Spell Power Mastery"
+   },
+   {
+    "id": 38943357,
+    "name": "Spell Power Mastery"
+   },
+   {
+    "id": 66236707,
+    "name": "Gordian Slicer"
+   },
+   {
+    "id": 66236707,
+    "name": "Gordian Slicer"
+   },
+   {
+    "id": 66236707,
+    "name": "Gordian Slicer"
+   },
+   {
+    "id": 32353566,
+    "name": "Witchcrafter Walpurgis"
+   },
+   {
+    "id": 32353566,
+    "name": "Witchcrafter Walpurgis"
+   },
+   {
+    "id": 73664385,
+    "name": "Verre Magic - Lacrima of Light"
+   },
+   {
+    "id": 73664385,
+    "name": "Verre Magic - Lacrima of Light"
+   },
+   {
+    "id": 73664385,
+    "name": "Verre Magic - Lacrima of Light"
+   },
+   {
+    "id": 56894757,
+    "name": "Witchcrafter Draping"
+   },
+   {
+    "id": 70226289,
+    "name": "Witchcrafter Unveiling"
+   },
+   {
+    "id": 70226289,
+    "name": "Witchcrafter Unveiling"
+   },
+   {
+    "id": 6958567,
+    "name": "Witchcrafter Celebration"
+   },
+   {
+    "id": 6958567,
+    "name": "Witchcrafter Celebration"
+   },
+   {
+    "id": 69748261,
+    "name": "Witchcrafter Distortion"
+   },
+   {
+    "id": 35877582,
+    "name": "Aiwass, the Magistus Spell Spirit"
+   },
+   {
+    "id": 9603252,
+    "name": "Witchcrafter Vice-Madame"
+   },
+   {
+    "id": 9603252,
+    "name": "Witchcrafter Vice-Madame"
+   },
+   {
+    "id": 37260677,
+    "name": "Zoroa, the Magistus Verethragna"
+   },
+   {
+    "id": 33475154,
+    "name": "Witchcrafter Madame Rilliona"
+   },
+   {
+    "id": 69964858,
+    "name": "Witchcrafter Pupils"
+   },
+   {
+    "id": 75286621,
+    "name": "Invoked Mechaba"
+   },
+   {
+    "id": 93483212,
+    "name": "Odin, Father of the Aesir"
+   },
+   {
+    "id": 46772449,
+    "name": "Evilswarm Exciton Knight"
+   },
+   {
+    "id": 82633039,
+    "name": "Castel, the Skyblaster Musketeer"
+   },
+   {
+    "id": 48905153,
+    "name": "Zoodiac Drident"
+   },
+   {
+    "id": 41375811,
+    "name": "Zoodiac Chakanine"
+   },
+   {
+    "id": 31801517,
+    "name": "Number 62: Galaxy-Eyes Prime Photon Dragon"
+   },
+   {
+    "id": 48348921,
+    "name": "Number C62: Neo Galaxy-Eyes Prime Photon Dragon"
+   },
+   {
+    "id": 92517928,
+    "name": "Galaxy-Eyes Antimatter Dragon"
+   },
+   {
+    "id": 34267821,
+    "name": "Artifact Lancea"
+   },
+   {
+    "id": 34267821,
+    "name": "Artifact Lancea"
+   },
+   {
+    "id": 34267821,
+    "name": "Artifact Lancea"
+   },
+   {
+    "id": 102380,
+    "name": "Lava Golem"
+   },
+   {
+    "id": 102380,
+    "name": "Lava Golem"
+   },
+   {
+    "id": 102380,
+    "name": "Lava Golem"
+   },
+   {
+    "id": 64697431,
+    "name": "Hey, Trunade!"
+   },
+   {
+    "id": 64697431,
+    "name": "Hey, Trunade!"
+   },
+   {
+    "id": 64697431,
+    "name": "Hey, Trunade!"
+   },
+   {
+    "id": 15256925,
+    "name": "Chaos Scepter Blast"
+   },
+   {
+    "id": 15256925,
+    "name": "Chaos Scepter Blast"
+   },
+   {
+    "id": 15256925,
+    "name": "Chaos Scepter Blast"
+   },
+   {
+    "id": 70226289,
+    "name": "Witchcrafter Unveiling"
+   },
+   {
+    "id": 51706604,
+    "name": "Blizzard"
+   }
+  ]
+ },
+ {
+  "file": "maliss.jpg",
+  "deck_id": "aed9cc9d0453ddc7",
+  "archetype": "Maliss",
+  "format": "md",
+  "cards": [
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 23434538,
+    "name": "Maxx \"C\""
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 96676583,
+    "name": "Maliss <P> Chessy Cat"
+   },
+   {
+    "id": 32061192,
+    "name": "Maliss <P> Dormouse"
+   },
+   {
+    "id": 20938824,
+    "name": "Maliss <P> March Hare"
+   },
+   {
+    "id": 20938824,
+    "name": "Maliss <P> March Hare"
+   },
+   {
+    "id": 20938824,
+    "name": "Maliss <P> March Hare"
+   },
+   {
+    "id": 69272449,
+    "name": "Maliss <P> White Rabbit"
+   },
+   {
+    "id": 30118811,
+    "name": "Backup @Ignister"
+   },
+   {
+    "id": 30118811,
+    "name": "Backup @Ignister"
+   },
+   {
+    "id": 30118811,
+    "name": "Backup @Ignister"
+   },
+   {
+    "id": 54143349,
+    "name": "Radiant Typhoon Eldam"
+   },
+   {
+    "id": 80538047,
+    "name": "Radiant Typhoon Swen"
+   },
+   {
+    "id": 80538047,
+    "name": "Radiant Typhoon Swen"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 3723262,
+    "name": "Wizard @Ignister"
+   },
+   {
+    "id": 6637331,
+    "name": "Bystial Druiswurm"
+   },
+   {
+    "id": 33854624,
+    "name": "Bystial Magnamhut"
+   },
+   {
+    "id": 75500286,
+    "name": "Gold Sarcophagus"
+   },
+   {
+    "id": 1475311,
+    "name": "Allure of Darkness"
+   },
+   {
+    "id": 68337209,
+    "name": "Maliss in Underground"
+   },
+   {
+    "id": 5318639,
+    "name": "Mystical Space Typhoon"
+   },
+   {
+    "id": 65681983,
+    "name": "Crossout Designator"
+   },
+   {
+    "id": 67115133,
+    "name": "Radiant Typhoon Chant"
+   },
+   {
+    "id": 67115133,
+    "name": "Radiant Typhoon Chant"
+   },
+   {
+    "id": 20508881,
+    "name": "Radiant Typhoon Vision"
+   },
+   {
+    "id": 20726052,
+    "name": "Maliss <C> GWC-06"
+   },
+   {
+    "id": 94722358,
+    "name": "Maliss <C> MTP-07"
+   },
+   {
+    "id": 57111661,
+    "name": "Maliss <C> TB-11"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 40366667,
+    "name": "Dominus Impulse"
+   },
+   {
+    "id": 40366667,
+    "name": "Dominus Impulse"
+   },
+   {
+    "id": 40366667,
+    "name": "Dominus Impulse"
+   },
+   {
+    "id": 6325660,
+    "name": "Dominus Spark"
+   },
+   {
+    "id": 21848500,
+    "name": "Maliss <Q> Hearts Crypter"
+   },
+   {
+    "id": 39138610,
+    "name": "Allied Code Talker @Ignister"
+   },
+   {
+    "id": 60303245,
+    "name": "Salamangreat Almiraj"
+   },
+   {
+    "id": 24842059,
+    "name": "Linguriboh"
+   },
+   {
+    "id": 30342076,
+    "name": "Link Decoder"
+   },
+   {
+    "id": 58699500,
+    "name": "Cherubini, Ebon Angel of the Burning Abyss"
+   },
+   {
+    "id": 52698008,
+    "name": "Cyberse Wicckid"
+   },
+   {
+    "id": 59859086,
+    "name": "Splash Mage"
+   },
+   {
+    "id": 29301450,
+    "name": "S:P Little Knight"
+   },
+   {
+    "id": 9763474,
+    "name": "Haggard Lizardose"
+   },
+   {
+    "id": 46947713,
+    "name": "Transcode Talker"
+   },
+   {
+    "id": 61245672,
+    "name": "Decode Talker Heatsoul"
+   },
+   {
+    "id": 95454996,
+    "name": "Maliss <Q> White Binder"
+   },
+   {
+    "id": 5043010,
+    "name": "Firewall Dragon"
+   },
+   {
+    "id": 86066372,
+    "name": "Accesscode Talker"
+   }
+  ]
+ },
+ {
+  "file": "sky-striker.jpg",
+  "deck_id": "b1ea59d487b04bd6",
+  "archetype": "Sky Striker",
+  "format": "md",
+  "cards": [
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 23434538,
+    "name": "Maxx \"C\""
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 54143349,
+    "name": "Radiant Typhoon Eldam"
+   },
+   {
+    "id": 80538047,
+    "name": "Radiant Typhoon Swen"
+   },
+   {
+    "id": 26077387,
+    "name": "Sky Striker Ace - Raye"
+   },
+   {
+    "id": 26077387,
+    "name": "Sky Striker Ace - Raye"
+   },
+   {
+    "id": 37351133,
+    "name": "Sky Striker Ace - Roze"
+   },
+   {
+    "id": 26077387,
+    "name": "Sky Striker Ace - Raye"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 63166095,
+    "name": "Sky Striker Mobilize - Engage!"
+   },
+   {
+    "id": 63166095,
+    "name": "Sky Striker Mobilize - Engage!"
+   },
+   {
+    "id": 63166095,
+    "name": "Sky Striker Mobilize - Engage!"
+   },
+   {
+    "id": 25311006,
+    "name": "Triple Tactics Talent"
+   },
+   {
+    "id": 34433770,
+    "name": "Sky Striker Special Maneuver - Lemnisgate!"
+   },
+   {
+    "id": 5318639,
+    "name": "Mystical Space Typhoon"
+   },
+   {
+    "id": 48130397,
+    "name": "Super Polymerization"
+   },
+   {
+    "id": 48130397,
+    "name": "Super Polymerization"
+   },
+   {
+    "id": 52340444,
+    "name": "Sky Striker Mecha - Hornet Drones"
+   },
+   {
+    "id": 51227866,
+    "name": "Sky Striker Mecha - Shark Cannon"
+   },
+   {
+    "id": 98338152,
+    "name": "Sky Striker Mecha - Widow Anchor"
+   },
+   {
+    "id": 98338152,
+    "name": "Sky Striker Mecha - Widow Anchor"
+   },
+   {
+    "id": 98338152,
+    "name": "Sky Striker Mecha - Widow Anchor"
+   },
+   {
+    "id": 9726840,
+    "name": "Sky Striker Mobilize - Linkage!"
+   },
+   {
+    "id": 9726840,
+    "name": "Sky Striker Mobilize - Linkage!"
+   },
+   {
+    "id": 9726840,
+    "name": "Sky Striker Mobilize - Linkage!"
+   },
+   {
+    "id": 67115133,
+    "name": "Radiant Typhoon Chant"
+   },
+   {
+    "id": 67115133,
+    "name": "Radiant Typhoon Chant"
+   },
+   {
+    "id": 20508881,
+    "name": "Radiant Typhoon Vision"
+   },
+   {
+    "id": 98829635,
+    "name": "Forbidden Crown"
+   },
+   {
+    "id": 98829635,
+    "name": "Forbidden Crown"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 54757758,
+    "name": "Mudragon of the Swamp"
+   },
+   {
+    "id": 11765832,
+    "name": "Garura, Wings of Resonant Life"
+   },
+   {
+    "id": 93039339,
+    "name": "Super Starslayer TY-PHON - Sky Crisis"
+   },
+   {
+    "id": 76072561,
+    "name": "Sky Striker Ace = Zero"
+   },
+   {
+    "id": 76072561,
+    "name": "Sky Striker Ace = Zero"
+   },
+   {
+    "id": 63288573,
+    "name": "Sky Striker Ace - Kagari"
+   },
+   {
+    "id": 63288573,
+    "name": "Sky Striker Ace - Kagari"
+   },
+   {
+    "id": 90673288,
+    "name": "Sky Striker Ace - Shizuku"
+   },
+   {
+    "id": 8491308,
+    "name": "Sky Striker Ace - Hayate"
+   },
+   {
+    "id": 63288573,
+    "name": "Sky Striker Ace - Kagari"
+   },
+   {
+    "id": 25072579,
+    "name": "Prototype Sky Striker Ace - Amatsu"
+   },
+   {
+    "id": 75147529,
+    "name": "Sky Striker Ace - Zeke"
+   },
+   {
+    "id": 98462037,
+    "name": "Sky Striker Ace - Azalea"
+   },
+   {
+    "id": 29301450,
+    "name": "S:P Little Knight"
+   },
+   {
+    "id": 63013339,
+    "name": "Sky Striker Ace - Camellia"
+   }
+  ]
+ },
+ {
+  "file": "yummy.jpg",
+  "deck_id": "a690743763f05e58",
+  "archetype": "Yummy",
+  "format": "md",
+  "cards": [
+   {
+    "id": 8487449,
+    "name": "Jester Confit"
+   },
+   {
+    "id": 97631303,
+    "name": "Magicians' Souls"
+   },
+   {
+    "id": 68810435,
+    "name": "Cooky☆Yummy"
+   },
+   {
+    "id": 68810435,
+    "name": "Cooky☆Yummy"
+   },
+   {
+    "id": 68810435,
+    "name": "Cooky☆Yummy"
+   },
+   {
+    "id": 31425736,
+    "name": "Cupsy☆Yummy"
+   },
+   {
+    "id": 4215180,
+    "name": "Lollipo☆Yummy"
+   },
+   {
+    "id": 4215180,
+    "name": "Lollipo☆Yummy"
+   },
+   {
+    "id": 4215180,
+    "name": "Lollipo☆Yummy"
+   },
+   {
+    "id": 10966439,
+    "name": "Marshmao☆Yummy"
+   },
+   {
+    "id": 10966439,
+    "name": "Marshmao☆Yummy"
+   },
+   {
+    "id": 23434538,
+    "name": "Maxx \"C\""
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 78010363,
+    "name": "Witch of the Black Forest"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 88570003,
+    "name": "Dark Magician, the Pharaoh's Servant"
+   },
+   {
+    "id": 12266229,
+    "name": "Illusion of Chaos"
+   },
+   {
+    "id": 25311006,
+    "name": "Triple Tactics Talent"
+   },
+   {
+    "id": 25311006,
+    "name": "Triple Tactics Talent"
+   },
+   {
+    "id": 33907039,
+    "name": "Piri Reis Map"
+   },
+   {
+    "id": 33907039,
+    "name": "Piri Reis Map"
+   },
+   {
+    "id": 93360904,
+    "name": "Yummyusment★Acroquey"
+   },
+   {
+    "id": 66975205,
+    "name": "Yummyusment☆Mignon"
+   },
+   {
+    "id": 65681983,
+    "name": "Crossout Designator"
+   },
+   {
+    "id": 22283204,
+    "name": "The Gaze of Timaeus"
+   },
+   {
+    "id": 29369059,
+    "name": "Yummy☆Surprise"
+   },
+   {
+    "id": 41350417,
+    "name": "Dark Magical Curtain"
+   },
+   {
+    "id": 41350417,
+    "name": "Dark Magical Curtain"
+   },
+   {
+    "id": 41350417,
+    "name": "Dark Magical Curtain"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 6325660,
+    "name": "Dominus Spark"
+   },
+   {
+    "id": 6325660,
+    "name": "Dominus Spark"
+   },
+   {
+    "id": 59400890,
+    "name": "Dark Magician of Destruction"
+   },
+   {
+    "id": 37818794,
+    "name": "Red-Eyes Dark Dragoon"
+   },
+   {
+    "id": 67098897,
+    "name": "Cooky★Yummy Way"
+   },
+   {
+    "id": 31603289,
+    "name": "Cupsy★Yummy Way"
+   },
+   {
+    "id": 93192592,
+    "name": "Lollipo★Yummy Way"
+   },
+   {
+    "id": 46057733,
+    "name": "Shamisen Samsara Sorrowcat"
+   },
+   {
+    "id": 79606837,
+    "name": "Herald of the Arc Light"
+   },
+   {
+    "id": 4891376,
+    "name": "Zalen the Shackled Dragon"
+   },
+   {
+    "id": 84815190,
+    "name": "Baronne de Fleur"
+   },
+   {
+    "id": 30581601,
+    "name": "Yummy★Snatchy"
+   },
+   {
+    "id": 41999284,
+    "name": "Linkuriboh"
+   },
+   {
+    "id": 60303245,
+    "name": "Salamangreat Almiraj"
+   },
+   {
+    "id": 34755994,
+    "name": "Artemis, the Magistus Moon Maiden"
+   },
+   {
+    "id": 27381364,
+    "name": "Spright Elf"
+   },
+   {
+    "id": 29301450,
+    "name": "S:P Little Knight"
+   }
+  ]
+ },
+ {
+  "file": "ryzeal-mitsurugi.jpg",
+  "deck_id": "93e4e6d504192319",
+  "archetype": "Ryzeal Mitsurugi",
+  "format": "md",
+  "cards": [
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 23434538,
+    "name": "Maxx \"C\""
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 82782870,
+    "name": "Mitsurugi no Mikoto, Kusanagi"
+   },
+   {
+    "id": 18176525,
+    "name": "Mitsurugi no Mikoto, Saji"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 34022970,
+    "name": "Ext Ryzeal"
+   },
+   {
+    "id": 8633261,
+    "name": "Ice Ryzeal"
+   },
+   {
+    "id": 8633261,
+    "name": "Ice Ryzeal"
+   },
+   {
+    "id": 8633261,
+    "name": "Ice Ryzeal"
+   },
+   {
+    "id": 72238166,
+    "name": "Node Ryzeal"
+   },
+   {
+    "id": 35844557,
+    "name": "Sword Ryzeal"
+   },
+   {
+    "id": 40543231,
+    "name": "Mitsurugi no Mikoto, Aramasa"
+   },
+   {
+    "id": 27204311,
+    "name": "Nibiru, the Primal Being"
+   },
+   {
+    "id": 19899073,
+    "name": "Ame no Murakumo no Mitsurugi"
+   },
+   {
+    "id": 19899073,
+    "name": "Ame no Murakumo no Mitsurugi"
+   },
+   {
+    "id": 55397172,
+    "name": "Futsu no Mitama no Mitsurugi"
+   },
+   {
+    "id": 13332685,
+    "name": "Ame no Habakiri no Mitsurugi"
+   },
+   {
+    "id": 13332685,
+    "name": "Ame no Habakiri no Mitsurugi"
+   },
+   {
+    "id": 3739500,
+    "name": "Ruler of the End of the World"
+   },
+   {
+    "id": 3739500,
+    "name": "Ruler of the End of the World"
+   },
+   {
+    "id": 13048472,
+    "name": "Pre-Preparation of Rites"
+   },
+   {
+    "id": 13048472,
+    "name": "Pre-Preparation of Rites"
+   },
+   {
+    "id": 13048472,
+    "name": "Pre-Preparation of Rites"
+   },
+   {
+    "id": 85106525,
+    "name": "Bonfire"
+   },
+   {
+    "id": 7477101,
+    "name": "Seventh Tachyon"
+   },
+   {
+    "id": 24461358,
+    "name": "Ragged Records of Rites"
+   },
+   {
+    "id": 24461358,
+    "name": "Ragged Records of Rites"
+   },
+   {
+    "id": 24461358,
+    "name": "Ragged Records of Rites"
+   },
+   {
+    "id": 81560239,
+    "name": "Mitsurugi Ritual"
+   },
+   {
+    "id": 81560239,
+    "name": "Mitsurugi Ritual"
+   },
+   {
+    "id": 81560239,
+    "name": "Mitsurugi Ritual"
+   },
+   {
+    "id": 49721684,
+    "name": "Mitsurugi Mirror"
+   },
+   {
+    "id": 45171524,
+    "name": "Mitsurugi Prayers"
+   },
+   {
+    "id": 17954937,
+    "name": "Mitsurugi Great Purification"
+   },
+   {
+    "id": 11398059,
+    "name": "King of the Feral Imps"
+   },
+   {
+    "id": 2061963,
+    "name": "Number 104: Masquerade"
+   },
+   {
+    "id": 46772449,
+    "name": "Evilswarm Exciton Knight"
+   },
+   {
+    "id": 66011101,
+    "name": "Number 60: Dugares the Timeless"
+   },
+   {
+    "id": 61399402,
+    "name": "Light Dragon @Ignister"
+   },
+   {
+    "id": 34909328,
+    "name": "Ryzeal Detonator"
+   },
+   {
+    "id": 7511613,
+    "name": "Ryzeal Duo Drive"
+   },
+   {
+    "id": 40673853,
+    "name": "Vallon, the Super Psy Skyblaster"
+   },
+   {
+    "id": 63767246,
+    "name": "Number 38: Hope Harbinger Dragon Titanic Galaxy"
+   },
+   {
+    "id": 44698398,
+    "name": "Divine Golden Shadow Dragon Dragluxion"
+   },
+   {
+    "id": 9940036,
+    "name": "Mereologic Aggregator"
+   },
+   {
+    "id": 93039339,
+    "name": "Super Starslayer TY-PHON - Sky Crisis"
+   },
+   {
+    "id": 73898890,
+    "name": "Dyna Mondo"
+   },
+   {
+    "id": 65741786,
+    "name": "I:P Masquerena"
+   },
+   {
+    "id": 29301450,
+    "name": "S:P Little Knight"
+   }
+  ]
+ },
+ {
+  "file": "angelechy.jpg",
+  "deck_id": "b2521dff5be375b2",
+  "archetype": "Angelechy",
+  "format": "tcg",
+  "cards": [
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 86457955,
+    "name": "Angelechy Opposition"
+   },
+   {
+    "id": 86457955,
+    "name": "Angelechy Opposition"
+   },
+   {
+    "id": 86457955,
+    "name": "Angelechy Opposition"
+   },
+   {
+    "id": 17782288,
+    "name": "Angelechy Problem"
+   },
+   {
+    "id": 17782288,
+    "name": "Angelechy Problem"
+   },
+   {
+    "id": 17782288,
+    "name": "Angelechy Problem"
+   },
+   {
+    "id": 13068112,
+    "name": "Angelechy Strategy Score"
+   },
+   {
+    "id": 13068112,
+    "name": "Angelechy Strategy Score"
+   },
+   {
+    "id": 13068112,
+    "name": "Angelechy Strategy Score"
+   },
+   {
+    "id": 59062857,
+    "name": "Angelechy Brilliant Move"
+   },
+   {
+    "id": 12845564,
+    "name": "Angelechy Endgame Problem"
+   },
+   {
+    "id": 35726888,
+    "name": "Foolish Burial Goods"
+   },
+   {
+    "id": 35726888,
+    "name": "Foolish Burial Goods"
+   },
+   {
+    "id": 35726888,
+    "name": "Foolish Burial Goods"
+   },
+   {
+    "id": 73468603,
+    "name": "Set Rotation"
+   },
+   {
+    "id": 73628505,
+    "name": "Terraforming"
+   },
+   {
+    "id": 80565021,
+    "name": "Angelechy Opening to e4"
+   },
+   {
+    "id": 80565021,
+    "name": "Angelechy Opening to e4"
+   },
+   {
+    "id": 80565021,
+    "name": "Angelechy Opening to e4"
+   },
+   {
+    "id": 48340269,
+    "name": "Angelechy Verdict"
+   },
+   {
+    "id": 48340269,
+    "name": "Angelechy Verdict"
+   },
+   {
+    "id": 54171327,
+    "name": "Angelechy Disturbance"
+   },
+   {
+    "id": 40366667,
+    "name": "Dominus Impulse"
+   },
+   {
+    "id": 40366667,
+    "name": "Dominus Impulse"
+   },
+   {
+    "id": 40366667,
+    "name": "Dominus Impulse"
+   },
+   {
+    "id": 97045737,
+    "name": "Dominus Purge"
+   },
+   {
+    "id": 97045737,
+    "name": "Dominus Purge"
+   },
+   {
+    "id": 97045737,
+    "name": "Dominus Purge"
+   },
+   {
+    "id": 6325660,
+    "name": "Dominus Spark"
+   },
+   {
+    "id": 6325660,
+    "name": "Dominus Spark"
+   },
+   {
+    "id": 81797573,
+    "name": "Angelechy Enlisted"
+   },
+   {
+    "id": 81797573,
+    "name": "Angelechy Enlisted"
+   },
+   {
+    "id": 50284408,
+    "name": "Angelechy Castellan"
+   },
+   {
+    "id": 50284408,
+    "name": "Angelechy Castellan"
+   },
+   {
+    "id": 55393975,
+    "name": "Angelechy Destrier"
+   },
+   {
+    "id": 55393975,
+    "name": "Angelechy Destrier"
+   },
+   {
+    "id": 28904860,
+    "name": "Angelechy Bastion"
+   },
+   {
+    "id": 28904860,
+    "name": "Angelechy Bastion"
+   },
+   {
+    "id": 42410161,
+    "name": "Angelechy Shatranga"
+   },
+   {
+    "id": 42410161,
+    "name": "Angelechy Shatranga"
+   },
+   {
+    "id": 86673403,
+    "name": "Angelechy Seneschal"
+   },
+   {
+    "id": 31114334,
+    "name": "Assault Blackwing - Kusanagi the Gathering Storm"
+   },
+   {
+    "id": 63101468,
+    "name": "Masterflare Hyperion"
+   },
+   {
+    "id": 22850702,
+    "name": "Chaos Angel"
+   },
+   {
+    "id": 15982593,
+    "name": "Centur-Ion Legatia"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 67750322,
+    "name": "Skull Meister"
+   },
+   {
+    "id": 67750322,
+    "name": "Skull Meister"
+   },
+   {
+    "id": 67750322,
+    "name": "Skull Meister"
+   },
+   {
+    "id": 78783557,
+    "name": "Veidos the Eruption Dragon of Extinction"
+   },
+   {
+    "id": 78783557,
+    "name": "Veidos the Eruption Dragon of Extinction"
+   },
+   {
+    "id": 78783557,
+    "name": "Veidos the Eruption Dragon of Extinction"
+   },
+   {
+    "id": 2729965,
+    "name": "Hey, Space Trunade!"
+   },
+   {
+    "id": 2729965,
+    "name": "Hey, Space Trunade!"
+   },
+   {
+    "id": 98476659,
+    "name": "Pot of Sloth"
+   },
+   {
+    "id": 98476659,
+    "name": "Pot of Sloth"
+   }
+  ]
+ },
+ {
+  "file": "toon-tri-brigade.jpg",
+  "deck_id": "7145373cd8dd3056",
+  "archetype": "Toon Tri-Brigade",
+  "format": "tcg",
+  "cards": [
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 97268402,
+    "name": "Effect Veiler"
+   },
+   {
+    "id": 94145021,
+    "name": "Droll & Lock Bird"
+   },
+   {
+    "id": 14816857,
+    "name": "Tri-Brigade Nervall"
+   },
+   {
+    "id": 72921536,
+    "name": "Animimicat"
+   },
+   {
+    "id": 72921536,
+    "name": "Animimicat"
+   },
+   {
+    "id": 56196385,
+    "name": "Tri-Brigade Kitt"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 59438930,
+    "name": "Ghost Ogre & Snow Rabbit"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 14558127,
+    "name": "Ash Blossom & Joyous Spring"
+   },
+   {
+    "id": 19304410,
+    "name": "Tri-Brigade Springans Kitt"
+   },
+   {
+    "id": 87209160,
+    "name": "Tri-Brigade Fraktall"
+   },
+   {
+    "id": 87209160,
+    "name": "Tri-Brigade Fraktall"
+   },
+   {
+    "id": 87209160,
+    "name": "Tri-Brigade Fraktall"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 42141493,
+    "name": "Mulcharmy Fuwalos"
+   },
+   {
+    "id": 34314989,
+    "name": "Dark-Eyes Illusionist Faceless Mage"
+   },
+   {
+    "id": 45536531,
+    "name": "Funny Dark Rabbit"
+   },
+   {
+    "id": 45536531,
+    "name": "Funny Dark Rabbit"
+   },
+   {
+    "id": 45536531,
+    "name": "Funny Dark Rabbit"
+   },
+   {
+    "id": 8915275,
+    "name": "Evil Box"
+   },
+   {
+    "id": 89997728,
+    "name": "Toon Table of Contents"
+   },
+   {
+    "id": 73628505,
+    "name": "Terraforming"
+   },
+   {
+    "id": 91500017,
+    "name": "Toon Bookmark"
+   },
+   {
+    "id": 84211599,
+    "name": "Pot of Prosperity"
+   },
+   {
+    "id": 33907039,
+    "name": "Piri Reis Map"
+   },
+   {
+    "id": 7293697,
+    "name": "Perfect Toon World"
+   },
+   {
+    "id": 7293697,
+    "name": "Perfect Toon World"
+   },
+   {
+    "id": 7293697,
+    "name": "Perfect Toon World"
+   },
+   {
+    "id": 57103969,
+    "name": "Fire Formation - Tenki"
+   },
+   {
+    "id": 57103969,
+    "name": "Fire Formation - Tenki"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 10045474,
+    "name": "Infinite Impermanence"
+   },
+   {
+    "id": 34298391,
+    "name": "Mind Scan"
+   },
+   {
+    "id": 53094821,
+    "name": "Toon Terror"
+   },
+   {
+    "id": 1769875,
+    "name": "Chimera the King of Phantom Beasts"
+   },
+   {
+    "id": 67098897,
+    "name": "Cooky★Yummy Way"
+   },
+   {
+    "id": 30581601,
+    "name": "Yummy★Snatchy"
+   },
+   {
+    "id": 10019086,
+    "name": "Tri-Brigade Arms Bucephalus II"
+   },
+   {
+    "id": 60303245,
+    "name": "Salamangreat Almiraj"
+   },
+   {
+    "id": 53776969,
+    "name": "Scareclaw Light-Heart"
+   },
+   {
+    "id": 65711558,
+    "name": "Ancient Warriors Oath - Double Dragon Lords"
+   },
+   {
+    "id": 26847978,
+    "name": "Tri-Brigade Ferrijit the Barren Blossom"
+   },
+   {
+    "id": 47163170,
+    "name": "Tri-Brigade Bearbrumm the Rampant Rampager"
+   },
+   {
+    "id": 33781156,
+    "name": "Tri-Brigade Arms Mouser"
+   },
+   {
+    "id": 52331012,
+    "name": "Tri-Brigade Rugal the Silver Sheller"
+   },
+   {
+    "id": 59120809,
+    "name": "Scareclaw Tri-Heart"
+   },
+   {
+    "id": 86066372,
+    "name": "Accesscode Talker"
+   },
+   {
+    "id": 99726621,
+    "name": "Tri-Brigade Shuraig the Ominous Omen"
+   },
+   {
+    "id": 99726621,
+    "name": "Tri-Brigade Shuraig the Ominous Omen"
+   },
+   {
+    "id": 67750322,
+    "name": "Skull Meister"
+   },
+   {
+    "id": 67750322,
+    "name": "Skull Meister"
+   },
+   {
+    "id": 67750322,
+    "name": "Skull Meister"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 84192580,
+    "name": "Mulcharmy Purulia"
+   },
+   {
+    "id": 18144507,
+    "name": "Harpie's Feather Duster"
+   },
+   {
+    "id": 33017964,
+    "name": "Illusion Gate"
+   },
+   {
+    "id": 2729965,
+    "name": "Hey, Space Trunade!"
+   },
+   {
+    "id": 15693423,
+    "name": "Evenly Matched"
+   },
+   {
+    "id": 40975243,
+    "name": "Tri-Brigade Revolt"
+   },
+   {
+    "id": 41420027,
+    "name": "Solemn Judgment"
+   },
+   {
+    "id": 78114463,
+    "name": "Solemn Accusation"
+   },
+   {
+    "id": 78114463,
+    "name": "Solemn Accusation"
+   },
+   {
+    "id": 78114463,
+    "name": "Solemn Accusation"
+   }
+  ]
  }
 ]

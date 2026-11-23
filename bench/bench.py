@@ -2,7 +2,7 @@
 """
 Regression bench: detect() on real ygo101 deck exports with known decklists.
 
-    python bench/bench.py [--out results.json] [--scales 1,0.5,0.35]
+    python bench/bench.py [--out results.json] [--scales 1,0.75,0.5,0.35]
 
 images/ and decks.json come from make_exports.mjs (the site's own "Export as
 Image" renderer on public tournament decks). For each image it reports:
@@ -11,6 +11,9 @@ Image" renderer on public tournament decks). For each image it reports:
   cards    boxes detect() classified
   top1     boxes whose top-1 is a card of the decklist / boxes (skipped boxes are misses)
   recall   decklist cards found with conf >= MIN_RESOLVE_CONF / decklist size
+  precision  correct / all cards with conf >= MIN_RESOLVE_CONF (what the scanner adds)
+  per-card precision / recall  the same per distinct card, averaged over cards (macro),
+           plus the cards most often missed or named wrongly
   ms       detect() wall time (after one warm-up call)
 
 --scales also runs each image downscaled (cv2.INTER_AREA) and saved as JPEG
@@ -44,27 +47,47 @@ sys.path.insert(0, str(HERE.parent))
 import detector  # noqa: E402
 
 
+WORST_CARDS = 8
+
+
 def norm(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
 def score(cards: list[detector.Card], decklist: list[dict], min_conf: float) -> tuple[int, int]:
     """(correct top-1 among all classified cards, correct among cards with conf >= min_conf)."""
+    stats = card_stats(cards, decklist, float("-inf"))
+    return stats["tp"], card_stats(cards, decklist, min_conf)["tp"]
+
+
+def card_stats(cards: list[detector.Card], decklist: list[dict], min_conf: float) -> dict:
+    """
+    Per-card counts for the predictions with conf >= their floor (resolve_floor of min_conf).
+
+    tp: predictions matching a decklist copy not matched yet (multiset); fp: the other
+    kept predictions; fn: decklist copies left unmatched. per_card maps a card key (the
+    decklist name, normalised; a wrong prediction keeps its own name) to [tp, fp, fn].
+    """
     by_id = {c["id"]: norm(c["name"] or "") for c in decklist}
-
-    def matches(threshold: float) -> int:
-        left = Counter(by_id[c["id"]] for c in decklist)
-        hit = 0
-        for card in cards:
-            if card["conf"] < detector.resolve_floor(threshold, card.get("box_px")):
-                continue
-            key = by_id.get(card["card_id"]) or norm(card["name"])
-            if left[key] > 0:
-                left[key] -= 1
-                hit += 1
-        return hit
-
-    return matches(float("-inf")), matches(min_conf)
+    left = Counter(by_id[c["id"]] for c in decklist)
+    per_card: dict[str, list[int]] = {}
+    tp = fp = 0
+    for card in cards:
+        if card["conf"] < detector.resolve_floor(min_conf, card.get("box_px")):
+            continue
+        key = by_id.get(card["card_id"]) or norm(card["name"])
+        row = per_card.setdefault(key, [0, 0, 0])
+        if left[key] > 0:
+            left[key] -= 1
+            row[0] += 1
+            tp += 1
+        else:
+            row[1] += 1
+            fp += 1
+    for key, n in left.items():
+        if n:
+            per_card.setdefault(key, [0, 0, 0])[2] += n
+    return {"tp": tp, "fp": fp, "fn": sum(left.values()), "per_card": per_card}
 
 
 def degraded(path: Path, scale: float) -> str:
@@ -84,6 +107,7 @@ def degraded(path: Path, scale: float) -> str:
 
 def run(decks: list[dict], scale: float) -> dict:
     rows = []
+    per_card: dict[str, list[int]] = {}
     for deck in decks:
         boxes: list[int] = []
         heights: list[float] = []
@@ -105,15 +129,31 @@ def run(decks: list[dict], scale: float) -> dict:
         finally:
             del detector._loaded()["yolo"].predict
         correct, resolved = score(cards, deck["cards"], detector.MIN_RESOLVE_CONF)
+        stats = card_stats(cards, deck["cards"], detector.MIN_RESOLVE_CONF)
+        for key, (tp, fp, fn) in stats["per_card"].items():
+            row = per_card.setdefault(key, [0, 0, 0])
+            row[0] += tp
+            row[1] += fp
+            row[2] += fn
         rows.append({"file": deck["file"], "decklist": len(deck["cards"]), "boxes": boxes[0],
                      "cards": len(cards), "correct": correct, "resolved_correct": resolved,
+                     "resolved_wrong": stats["fp"],
                      "card_px": round(sorted(heights)[len(heights) // 2]) if heights else 0,
                      "ms": round(ms)})
 
-    total = {k: sum(r[k] for r in rows) for k in ("decklist", "boxes", "cards", "correct", "resolved_correct", "ms")}
+    total = {k: sum(r[k] for r in rows)
+             for k in ("decklist", "boxes", "cards", "correct", "resolved_correct", "resolved_wrong", "ms")}
+    # Per distinct card (macro): precision over cards the detector named at least once,
+    # recall over cards of the decklists.
+    named = [v for v in per_card.values() if v[0] + v[1]]
+    listed = [v for v in per_card.values() if v[0] + v[2]]
     summary = {
         "top1": total["correct"] / max(1, total["boxes"]),
         "recall": total["resolved_correct"] / max(1, total["decklist"]),
+        "precision": total["resolved_correct"] / max(1, total["resolved_correct"] + total["resolved_wrong"]),
+        "card_precision": sum(v[0] / (v[0] + v[1]) for v in named) / max(1, len(named)),
+        "card_recall": sum(v[0] / (v[0] + v[2]) for v in listed) / max(1, len(listed)),
+        "distinct_cards": len(listed),
         "ms_per_image": total["ms"] / len(rows),
         "ms_per_box": total["ms"] / max(1, total["boxes"]),
         **total,
@@ -126,7 +166,14 @@ def run(decks: list[dict], scale: float) -> dict:
     print(f"{'all':<20}{total['decklist']:>6}{total['boxes']:>7}{total['cards']:>7}{'':>5}"
           f"{summary['top1']:>8.1%}{summary['recall']:>8.1%}{summary['ms_per_image']:>8.0f}"
           f"   ({summary['ms_per_box']:.1f} ms/box)")
-    return {"scale": scale, "summary": summary, "images": rows}
+    print(f"precision {summary['precision']:.1%}  per-card precision {summary['card_precision']:.1%}"
+          f"  per-card recall {summary['card_recall']:.1%}  ({summary['distinct_cards']} distinct cards)")
+    worst = sorted(per_card.items(), key=lambda kv: (-(kv[1][1] + kv[1][2]), kv[0]))[:WORST_CARDS]
+    worst = [(k, v) for k, v in worst if v[1] + v[2]]
+    if worst:
+        print("most missed / wrong (tp fp fn): " + ", ".join(f"{k} {v[0]} {v[1]} {v[2]}" for k, v in worst))
+    return {"scale": scale, "summary": summary, "images": rows,
+            "per_card": {k: {"tp": v[0], "fp": v[1], "fn": v[2]} for k, v in sorted(per_card.items())}}
 
 
 def main() -> None:
