@@ -2,7 +2,7 @@
 """
 Regression bench: detect() on real ygo101 deck exports with known decklists.
 
-    python bench/bench.py [--out results.json] [--scales 1,0.75,0.5,0.35]
+    python bench/bench.py [--out results.json] [--scales 1,0.75,0.5,0.35] [--no-crop-retry]
 
 images/ and decks.json come from make_exports.mjs (the site's own "Export as
 Image" renderer on public tournament decks). For each image it reports:
@@ -180,7 +180,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     parser.add_argument("--out", help="write the results JSON here")
     parser.add_argument("--scales", default="1", help="comma-separated image scales (default 1)")
+    parser.add_argument("--no-crop-retry", action="store_true",
+                        help="turn the low-confidence crop retry off (CROP_RETRY_MAX = 0), for before/after numbers")
     args = parser.parse_args()
+    if args.no_crop_retry:
+        detector.CROP_RETRY_MAX = 0
 
     decks = json.loads((HERE / "decks.json").read_text())
     detector.load()

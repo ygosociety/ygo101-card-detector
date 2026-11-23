@@ -561,3 +561,150 @@ def test_is_resolved_uses_the_small_box_floor():
     assert not detector.is_resolved(None, 99.0, 15.0, box_px=64.0)
     # A caller's stricter floor stays proportional for small boxes.
     assert not detector.is_resolved(123, 10.0, 30.0, box_px=64.0)
+
+
+# --- detect(): crop retry -------------------------------------------------------
+# A box still under CROP_RETRY_CONF after the rotation retry is cropped once more,
+# shrunk (retry_crop), and classified again; the new crop wins only when it is more
+# confident and reaches the accept floor.
+
+RED = (255, 0, 0)
+GREEN = (0, 255, 0)
+
+
+def _solid_bgr(rgb, size=224):
+    return np.full((size, size, 3), rgb[::-1], dtype=np.uint8)
+
+
+def test_retry_crop_trims_the_box_and_turns_like_the_chosen_crop():
+    # A white card with a 6 px grey frame inside the YOLO box (the box takes in the table).
+    image = np.zeros((300, 300, 3), dtype=np.uint8)
+    image[100:200, 100:200] = 128
+    image[106:194, 106:194] = 255
+    corners = np.array([[200, 200], [200, 100], [100, 100], [100, 200]], dtype=np.float32)
+    assert detector._warp(image, corners)[4, 4].max() == 128
+    crop = detector.retry_crop(image, corners, shrink=0.12)
+    assert crop.shape == (224, 224, 3)
+    assert crop[4, 4].min() == 255  # the frame is trimmed off
+    quad = _quadrant_image(RED, GREEN, (0, 0, 255), (255, 255, 0), size=200)
+    plain = detector.retry_crop(quad, corners)
+    turned = detector.retry_crop(quad, corners, rotation=1)  # cv2.ROTATE_180
+    assert tuple(turned[20, 20]) == tuple(plain[-21, -21])
+
+
+def _retry_returning(colour):
+    return lambda bgr, corners, rotation=None, shrink=None: _solid_bgr(colour)
+
+
+def test_detect_crop_retry_keeps_the_more_confident_crop(stub_detect, monkeypatch):
+    pipe = stub_detect(2)
+    rotations = []
+    monkeypatch.setattr(detector, "retry_crop",
+                        lambda bgr, corners, rotation=None: (rotations.append(rotation), _solid_bgr(GREEN))[1])
+    cards = detector.detect(_solid_bgr(RED, 64))["cards"]
+    # rotation 0, 3 rotations each, then one crop retry batch of one crop each
+    assert pipe.calls == [2, 6, 2]
+    assert [round(c["conf"]) for c in cards] == [60, 60]
+    assert all(c["name"].startswith("Card 0 255 0") for c in cards)
+    assert tuple(cards[0]["crop"][20, 20]) == GREEN
+    assert rotations == [None, None]  # no rotation beat rotation 0
+
+
+def test_detect_crop_retry_keeps_the_original_when_the_retry_is_not_better(stub_detect, monkeypatch):
+    pipe = stub_detect(1)
+    monkeypatch.setattr(detector, "retry_crop", _retry_returning((9, 9, 9)))  # scores 0
+    cards = detector.detect(_solid_bgr(RED, 64))["cards"]
+    assert pipe.calls == [1, 3, 1]
+    assert round(cards[0]["conf"]) == 5
+    assert tuple(cards[0]["crop"][20, 20]) == RED
+
+
+def test_detect_crop_retry_skips_confident_boxes_and_can_be_turned_off(stub_detect, monkeypatch):
+    pipe = stub_detect(2)
+    monkeypatch.setattr(detector, "retry_crop", _retry_returning(GREEN))
+    detector.detect(_solid_bgr(GREEN, 64))
+    assert pipe.calls == [2]  # conf 60: neither retry runs
+    monkeypatch.setattr(detector, "CROP_RETRY_MAX", 0)
+    pipe.calls.clear()
+    cards = detector.detect(_solid_bgr(RED, 64))["cards"]
+    assert pipe.calls == [2, 6]
+    assert [round(c["conf"]) for c in cards] == [5, 5]
+
+
+def _preds(score, label="Card-1"):
+    return [{"label": label, "score": score}]
+
+
+class _FixedPipeline:
+    """Every image scores `score` as "Better-9"; records the batch sizes."""
+
+    def __init__(self, score=0.5):
+        self.score = score
+        self.calls = []
+
+    def __call__(self, images, *, top_k, batch_size):
+        self.calls.append(len(images))
+        return [[{"label": "Better-9", "score": self.score}] for _ in images]
+
+
+def _run_retry(scores, box_px=None, pipe=None):
+    pipe = pipe or _FixedPipeline()
+    roi = _solid_bgr(RED)
+    corners = [np.array([[10, 10], [10, 0], [0, 0], [0, 10]], np.float32)] * len(scores)
+    classified = [(_preds(s), roi, None) for s in scores]
+    out = detector._retry_crops(roi, corners, classified, pipe, top_k=1, box_px=box_px)
+    return pipe, [p[0]["label"] for p, _ in out]
+
+
+def test_crop_retry_is_capped_per_image_closest_to_the_floor_first(monkeypatch):
+    monkeypatch.setattr(detector, "CROP_RETRY_MAX", 2)
+    pipe, labels = _run_retry([0.10, 0.02, 0.90, 0.05, 0.12], box_px=[120.0] * 5)
+    assert pipe.calls == [2]  # one batch, 2 crops
+    assert labels == ["Better-9", "Card-1", "Card-1", "Card-1", "Better-9"]
+
+
+def test_crop_retry_uses_the_small_box_floor():
+    # 64 px boxes: floor 6, so conf 10 is not retried but conf 5 is; a 120 px box at 10 is.
+    pipe, labels = _run_retry([0.10, 0.05, 0.10], box_px=[64.0, 64.0, 120.0])
+    assert pipe.calls == [2]
+    assert labels == ["Card-1", "Better-9", "Better-9"]
+
+
+@pytest.mark.parametrize("retry_score, box_px, replaced", [
+    (0.16, 64.0, True),     # small box: 16 >= CROP_RETRY_ACCEPT (15)
+    (0.09, 64.0, False),    # small box: 9 < 15, though over its resolve floor (6)
+    (0.15, 120.0, True),
+    (0.12, 120.0, False),   # more confident but still unresolved: keep the original
+    (0.14, 40.0, False),
+    (0.30, 40.0, True),
+])
+def test_crop_retry_accept_floor(retry_score, box_px, replaced):
+    _, labels = _run_retry([0.03], box_px=[box_px], pipe=_FixedPipeline(retry_score))
+    assert labels == (["Better-9"] if replaced else ["Card-1"])
+
+
+@pytest.mark.parametrize("rotation", [None, 0, 1, 2])
+def test_crop_retry_turns_the_re_crop_like_the_chosen_rotation(monkeypatch, rotation):
+    seen = []
+    monkeypatch.setattr(detector, "retry_crop",
+                        lambda bgr, corners, rot=None: (seen.append(rot), _solid_bgr(GREEN))[1])
+    roi = _solid_bgr(RED)
+    corners = [np.zeros((4, 2), np.float32)]
+    detector._retry_crops(roi, corners, [(_preds(0.03), roi, rotation)], _FixedPipeline(), top_k=1, box_px=[120.0])
+    assert seen == [rotation]
+
+
+def test_crop_retry_never_retries_a_card_already_resolved(monkeypatch):
+    # A retry trigger above the resolve floor must not swap out a resolved card.
+    monkeypatch.setattr(detector, "CROP_RETRY_CONF", 30.0)
+    monkeypatch.setattr(detector, "MIN_RESOLVE_CONF", 10.0)
+    pipe, labels = _run_retry([0.12, 0.08], box_px=[120.0, 120.0], pipe=_FixedPipeline(0.5))
+    assert pipe.calls == [1]
+    assert labels == ["Card-1", "Better-9"]
+
+
+def test_retry_crop_clamps_the_shrink():
+    image = np.full((50, 50, 3), 200, np.uint8)
+    corners = np.array([[40, 40], [40, 10], [10, 10], [10, 40]], dtype=np.float32)
+    assert detector.retry_crop(image, corners, shrink=1.5).shape == (224, 224, 3)
+    assert np.array_equal(detector.retry_crop(image, corners, shrink=1.5), detector.retry_crop(image, corners, shrink=0.4))

@@ -5,8 +5,10 @@ HichTala/draw2 models in the local Hugging Face cache and is skipped without the
 
     YGO_BENCH=1 python -m pytest tests/test_bench_regression.py
 
-Floors are a little under the 2026-11-20 results (bench/results.json): full size top-1 / recall
-95.6%, half size recall 73.7%.
+Floors are a little under the 2026-11-23 results on the 16 exports (bench/results.json "after"):
+full size top-1 89.7% / recall 89.2%, three-quarter size recall 86.1%, half size recall 69.4%,
+precision 99.2% or more at every size. Some cards of the newer decks are not in the classifier
+at all, which caps recall under 100% even at full size.
 """
 from __future__ import annotations
 
@@ -42,11 +44,20 @@ def _run(bench_module, scale: float) -> dict:
 
 def test_full_size_exports(bench_module):
     s = _run(bench_module, 1.0)
-    assert s["top1"] >= 0.94
-    assert s["recall"] >= 0.94
+    assert s["top1"] >= 0.88
+    assert s["recall"] >= 0.88
+    assert s["precision"] >= 0.99
+
+
+def test_three_quarter_size_exports(bench_module):
+    # where the crop retry adds the most (83.6% recall without it)
+    s = _run(bench_module, 0.75)
+    assert s["recall"] >= 0.85
+    assert s["precision"] >= 0.99
 
 
 def test_half_size_exports(bench_module):
     s = _run(bench_module, 0.5)
-    assert s["top1"] >= 0.90
-    assert s["recall"] >= 0.70
+    assert s["top1"] >= 0.85
+    assert s["recall"] >= 0.68
+    assert s["precision"] >= 0.98

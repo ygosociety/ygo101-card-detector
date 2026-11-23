@@ -72,6 +72,26 @@ ROTATION_RETRY_CONF = float(os.getenv("YGO_ROTATION_RETRY_CONF", "15.0"))
 # cv2.rotate codes: ROTATE_90_CLOCKWISE, ROTATE_180, ROTATE_90_COUNTERCLOCKWISE.
 _RETRY_ROTATIONS = (0, 1, 2)
 
+# Crop retry: a card still under CROP_RETRY_CONF (resolve_floor of it for a small box) after
+# the rotation retry is cropped once more from the source image, its box shrunk by
+# CROP_RETRY_SHRINK (on small or blurry cards the YOLO box often takes in some table or
+# sleeve, which costs the classifier more than a trimmed frame). The new crop wins only
+# when its top-1 is more confident and reaches CROP_RETRY_ACCEPT, the full floor even for
+# a small box: lower accept floors let wrong cards through at half size. One retry per
+# card and at most CROP_RETRY_MAX cards per image, the most confident first (the ones a
+# retry can still lift over the floor), in one classifier batch; 0 turns it off. A card
+# already resolved (MIN_RESOLVE_CONF) is never retried, whatever CROP_RETRY_CONF says. On the bench (bench/bench.py, 16 deck exports
+# at 4 sizes) it adds recall at every size and no wrong card; padded, sharpened, bicubic
+# and re-blurred crops added wrong cards or nothing, and retries past the first 8 cards
+# of an image found nothing more.
+CROP_RETRY_CONF = float(os.getenv("YGO_CROP_RETRY_CONF", "15.0"))
+CROP_RETRY_MAX = int(os.getenv("YGO_CROP_RETRY_MAX", "8"))
+# Clamped to [0, 0.4]: a shrink near 1 collapses the box.
+CROP_RETRY_SHRINK = min(max(float(os.getenv("YGO_CROP_RETRY_SHRINK", "0.12")), 0.0), 0.4)
+CROP_RETRY_ACCEPT = float(os.getenv("YGO_CROP_RETRY_ACCEPT", "15.0"))
+_CROP_SIZE = 224
+_CROP_OUT = np.array([[_CROP_SIZE, _CROP_SIZE], [_CROP_SIZE, 0], [0, 0], [0, _CROP_SIZE]], dtype=np.float32)
+
 # ViT backbone of both classifiers. build_index.py embeds with it too: the index
 # is only valid for queries embedded by the same model.
 VIT_ID = "google/vit-base-patch16-224-in21k"
@@ -365,20 +385,21 @@ def detect(image: ImageInput, top_k: int = 5) -> DetectResult:
     # _classify_rotations handles boxes the warp leaves sideways or upside down.
     rois: list[np.ndarray] = []
     box_pts: list[np.ndarray] = []
+    box_corners: list[np.ndarray] = []
     for boxe in corners:
         boxe_pts = np.array([
             [b[0] * bgr.shape[1], b[1] * bgr.shape[0]] for b in boxe.cpu()
         ], dtype=np.float32)
+        box_corners.append(boxe_pts)
         box_pts.append(boxe_pts.astype(np.intp))
-        output_pts = np.array([[224, 224], [224, 0], [0, 0], [0, 224]], dtype=np.float32)
-        M = cv2.getPerspectiveTransform(boxe_pts, output_pts)
-        roi = cv2.warpPerspective(bgr, M, (224, 224))
+        roi = _warp(bgr, boxe_pts)
         if heights[len(rois)] < SMALL_BOX_PX and SMALL_BOX_BLUR > 0:
             roi = cv2.GaussianBlur(roi, (0, 0), SMALL_BOX_BLUR)
         rois.append(roi)
 
     with _model_lock:
-        classified = _classify_rotations(rois, classifier, top_k, heights)
+        rotated = _classify_rotations(rois, classifier, top_k, heights)
+        classified = _retry_crops(bgr, box_corners, rotated, classifier, top_k, heights)
 
     for nbox, (obb, (preds, card_roi)) in enumerate(zip(box_pts, classified)):
         top = preds[0]
@@ -414,10 +435,80 @@ def detect(image: ImageInput, top_k: int = 5) -> DetectResult:
     }
 
 
-def _classify_rotations(rois: list[np.ndarray], classifier: Classifier,
-                        top_k: int, box_px: list[float] | None = None) -> list[tuple[list[Prediction], np.ndarray]]:
+def _warp(bgr: np.ndarray, corners: np.ndarray) -> np.ndarray:
+    """The 224x224 BGR crop of a box (corners as YOLO orders them, in pixels)."""
+    import cv2
+
+    M = cv2.getPerspectiveTransform(corners, _CROP_OUT)
+    return cv2.warpPerspective(bgr, M, (_CROP_SIZE, _CROP_SIZE))
+
+def _rotate(roi: np.ndarray, rotation: int | None) -> np.ndarray:
+    import cv2
+
+    return roi if rotation is None else cv2.rotate(roi, rotation)
+
+def retry_crop(bgr: np.ndarray, corners: np.ndarray, rotation: int | None = None,
+               shrink: float | None = None) -> np.ndarray:
     """
-    (top-k predictions, chosen BGR crop) per roi, in input order.
+    The crop retry's 224x224 BGR crop of one box: the box (YOLO corners, in pixels) shrunk
+    about its centre by `shrink` (CROP_RETRY_SHRINK) of its size, then turned by `rotation`
+    (a cv2.ROTATE_* code, None = as warped) like the box's chosen crop.
+
+    It is not blurred like a small box's first crop: on the bench a blurred re-crop let
+    wrong cards through.
+    """
+    shrink = CROP_RETRY_SHRINK if shrink is None else min(max(shrink, 0.0), 0.4)
+    centre = corners.mean(axis=0, keepdims=True)
+    return _rotate(_warp(bgr, (centre + (corners - centre) * (1 - shrink)).astype(np.float32)), rotation)
+
+def _retry_crops(bgr: np.ndarray, corners: list[np.ndarray],
+                 classified: list[tuple[list[Prediction], np.ndarray, int | None]],
+                 classifier: Classifier, top_k: int,
+                 box_px: list[float] | None = None) -> list[tuple[list[Prediction], np.ndarray]]:
+    """
+    The crop retry: (top-k predictions, chosen BGR crop) per box, in input order.
+
+    Boxes whose top-1 conf (0-100) is under CROP_RETRY_CONF (resolve_floor of it for a small
+    box, and never over the box's resolve floor) get one retry_crop, all in one batch: at most CROP_RETRY_MAX of them, the most
+    confident first (the ones a retry can still lift over their floor). The retry crop
+    replaces the box's crop only when its top-1 is more confident and reaches
+    CROP_RETRY_ACCEPT. Call it under _model_lock.
+    """
+    best = [(preds, roi) for preds, roi, _ in classified]
+    if CROP_RETRY_MAX <= 0:
+        return best
+
+    def px(i: int) -> float | None:
+        return box_px[i] if box_px else None
+
+    def floor(i: int) -> float:
+        return min(resolve_floor(CROP_RETRY_CONF, px(i)), resolve_floor(MIN_RESOLVE_CONF, px(i)))
+
+    retry = [i for i, (preds, _) in enumerate(best) if preds[0]["score"] * 100 < floor(i)]
+    retry = sorted(retry, key=lambda i: -best[i][0][0]["score"])[:CROP_RETRY_MAX]
+    if not retry:
+        return best
+    crops = [retry_crop(bgr, corners[i], classified[i][2]) for i in retry]
+    preds = _classify_batch([_to_pil(c) for c in crops], classifier, top_k)
+    improved = 0
+    for i, crop, p in zip(retry, crops, preds):
+        conf = p[0]["score"] * 100
+        if conf > best[i][0][0]["score"] * 100 and conf >= CROP_RETRY_ACCEPT:
+            best[i] = (p, crop)
+            improved += 1
+    log.info(f"[detect] crop retry: {len(retry)}/{len(best)} box(es) under {CROP_RETRY_CONF:g} (small boxes lower) re-cropped, {improved} improved")
+    return best
+
+def _to_pil(roi: np.ndarray) -> PILImage.Image:
+    import cv2
+    from PIL import Image as PILImage
+
+    return PILImage.fromarray(cv2.cvtColor(roi, cv2.COLOR_BGR2RGB))
+
+def _classify_rotations(rois: list[np.ndarray], classifier: Classifier,
+                        top_k: int, box_px: list[float] | None = None) -> list[tuple[list[Prediction], np.ndarray, int | None]]:
+    """
+    (top-k predictions, chosen BGR crop, its cv2 rotation code or None) per roi, in input order.
 
     Each roi is classified as warped (rotation 0). Only rois whose top-1 confidence
     (0-100) is under ROTATION_RETRY_CONF (resolve_floor of it for a small box, given
@@ -425,26 +516,23 @@ def _classify_rotations(rois: list[np.ndarray], classifier: Classifier,
     orientations wins. Call it under _model_lock.
     """
     import cv2
-    from PIL import Image as PILImage
 
-    def to_pil(roi: np.ndarray) -> PILImage.Image:
-        return PILImage.fromarray(cv2.cvtColor(roi, cv2.COLOR_BGR2RGB))
-
-    best = list(zip(_classify_batch([to_pil(r) for r in rois], classifier, top_k), rois))
+    best: list[tuple[list[Prediction], np.ndarray, int | None]] = [
+        (p, r, None) for p, r in zip(_classify_batch([_to_pil(r) for r in rois], classifier, top_k), rois)]
     # A small box's retry floor is lowered like its resolve floor: one already resolved isn't retried.
     def floor(i: int) -> float:
         return resolve_floor(ROTATION_RETRY_CONF, box_px[i] if box_px else None)
 
-    retry = [i for i, (preds, _) in enumerate(best) if preds[0]["score"] * 100 < floor(i)]
+    retry = [i for i, (preds, _, _) in enumerate(best) if preds[0]["score"] * 100 < floor(i)]
     if not retry:
         return best
     rotated = [cv2.rotate(rois[i], r) for i in retry for r in _RETRY_ROTATIONS]
-    rotated_preds = _classify_batch([to_pil(r) for r in rotated], classifier, top_k)
+    rotated_preds = _classify_batch([_to_pil(r) for r in rotated], classifier, top_k)
     for j, i in enumerate(retry):
         for k in range(len(_RETRY_ROTATIONS)):
             n = j * len(_RETRY_ROTATIONS) + k
             if rotated_preds[n][0]["score"] > best[i][0][0]["score"]:
-                best[i] = (rotated_preds[n], rotated[n])
+                best[i] = (rotated_preds[n], rotated[n], _RETRY_ROTATIONS[k])
     log.info(f"[detect] {len(retry)}/{len(rois)} box(es) under their retry floor ({ROTATION_RETRY_CONF:g}, small boxes lower) retried at 90/180/270")
     return best
 

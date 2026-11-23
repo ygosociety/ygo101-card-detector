@@ -162,6 +162,8 @@ curl http://localhost:8000/jobs/abc-123
 | `DETECTOR_INTERNAL_SECRET_PREVIOUS` | unset | Also accepted, for a rotation without downtime. |
 | `YGO_MIN_RESOLVE_CONF` | `15.0` | Default `min_conf` (0-100) for `resolved`. |
 | `YGO_ROTATION_RETRY_CONF` | `15.0` | `detect()` classifies every box upright; a box whose top-1 conf (0-100) is below this is also tried at 90/180/270 and the most confident orientation wins. |
+| `YGO_CROP_RETRY_CONF` | `15.0` | After the rotation retry, a box still under this (its small-box share for a 55-90 px box) is cropped once more with its box shrunk by `YGO_CROP_RETRY_SHRINK` (`0.12`); the new crop wins when it is more confident and reaches `YGO_CROP_RETRY_ACCEPT` (`15.0`, for every box size). |
+| `YGO_CROP_RETRY_MAX` | `8` | At most this many boxes per image get the crop retry, the most confident first (one extra classification each). `0` turns it off. |
 | `YGO_ID_MAP` | `index/id_map.json` | Image id -> card id map. Missing = `card_id` falls back to the image id. |
 | `YGO_CARDS_URL` / `YGO_CDN_BASE` | public ygo101 API / CDN | Build-time sources for the builders. |
 
@@ -195,7 +197,7 @@ The API and module auto-detect the index on startup and switch classifier automa
 | `build_id_map.py` | Builds the image id -> card id map |
 | `card_ids.py` | Loads the id map and resolves a label's image id to its card id |
 | `builder_common.py` | Card list fetch, CDN image download and label slug shared by the builders |
-| `bench/` | Regression bench: `python bench/bench.py` runs `detect()` on 4 ygo101 deck exports with known decklists (top-1, recall, timing; last numbers in `bench/results.json`). `make_exports.mjs` regenerates the images. |
+| `bench/` | Regression bench: `python bench/bench.py --scales 1,0.75,0.5,0.35` runs `detect()` on 16 ygo101 deck exports with known decklists, at full size and downscaled (top-1, recall, precision, per-card precision/recall, timing; `--no-crop-retry` for the numbers without the crop retry; last numbers in `bench/results.json`). `make_exports.mjs` renders the images. |
 
 ## Demo
 

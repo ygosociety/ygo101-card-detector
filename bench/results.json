@@ -1,125 +1,25 @@
 {
- "note": "bench/bench.py on Apple Silicon (MPS), HichTala/draw2 classifier, no id map. before = 56cf146 (rotation gate), after = every box classified + rotation retry under conf 15.",
+ "note": "bench/bench.py --scales 1,0.75,0.5,0.35 on Apple Silicon (MPS), HichTala/draw2 classifier, no id map, 16 deck exports (1032 cards). before = --no-crop-retry, after = crop retry on (one re-crop shrunk 12%, accepted at conf >= 15, at most 8 boxes per image, closest to the floor first). ms are wall times on a shared machine.",
  "before": {
-  "summary": {
-   "top1": 0.2777777777777778,
-   "recall": 0.2740740740740741,
-   "ms_per_image": 693.75,
-   "ms_per_box": 10.277777777777779,
-   "decklist": 270,
-   "boxes": 270,
-   "cards": 79,
-   "correct": 75,
-   "resolved_correct": 74,
-   "ms": 2775
-  },
-  "images": [
-   {
-    "file": "snake-eye.jpg",
-    "decklist": 55,
-    "boxes": 55,
-    "cards": 24,
-    "correct": 24,
-    "resolved_correct": 24,
-    "ms": 788
-   },
-   {
-    "file": "dark-magician.jpg",
-    "decklist": 75,
-    "boxes": 75,
-    "cards": 19,
-    "correct": 19,
-    "resolved_correct": 18,
-    "ms": 712
-   },
-   {
-    "file": "sacred-beast.jpg",
-    "decklist": 70,
-    "boxes": 70,
-    "cards": 18,
-    "correct": 15,
-    "resolved_correct": 15,
-    "ms": 642
-   },
-   {
-    "file": "dracotail.jpg",
-    "decklist": 70,
-    "boxes": 70,
-    "cards": 18,
-    "correct": 17,
-    "resolved_correct": 17,
-    "ms": 633
-   }
-  ]
- },
- "after": {
-  "summary": {
-   "top1": 0.9555555555555556,
-   "recall": 0.9555555555555556,
-   "ms_per_image": 2038.0,
-   "ms_per_box": 30.192592592592593,
-   "decklist": 270,
-   "boxes": 270,
-   "cards": 270,
-   "correct": 258,
-   "resolved_correct": 258,
-   "ms": 8152
-  },
-  "images": [
-   {
-    "file": "snake-eye.jpg",
-    "decklist": 55,
-    "boxes": 55,
-    "cards": 55,
-    "correct": 54,
-    "resolved_correct": 54,
-    "ms": 1524
-   },
-   {
-    "file": "dark-magician.jpg",
-    "decklist": 75,
-    "boxes": 75,
-    "cards": 75,
-    "correct": 71,
-    "resolved_correct": 71,
-    "ms": 2320
-   },
-   {
-    "file": "sacred-beast.jpg",
-    "decklist": 70,
-    "boxes": 70,
-    "cards": 70,
-    "correct": 63,
-    "resolved_correct": 63,
-    "ms": 2418
-   },
-   {
-    "file": "dracotail.jpg",
-    "decklist": 70,
-    "boxes": 70,
-    "cards": 70,
-    "correct": 70,
-    "resolved_correct": 70,
-    "ms": 1890
-   }
-  ]
- },
- "small_boxes_2026_11_20": {
-  "note": "bench/bench.py --scales 1,0.5,0.35 on Apple Silicon (MPS). before = bb8b21f..790ab21 (floor 15 for every box), after = floor 6 for 55-90 px boxes + blur sigma 1.5 under 90 px. Precision of resolved cards (name in the decklist): half size 98%, ~44 px 100%.",
-  "before": [
+  "runs": [
    {
     "scale": 1.0,
     "summary": {
-     "top1": 0.9555555555555556,
-     "recall": 0.9555555555555556,
-     "ms_per_image": 2026.25,
-     "ms_per_box": 30.01851851851852,
-     "decklist": 270,
-     "boxes": 270,
-     "cards": 270,
-     "correct": 258,
-     "resolved_correct": 258,
-     "ms": 8105
+     "top1": 0.8971871968962173,
+     "recall": 0.8914728682170543,
+     "precision": 0.998914223669924,
+     "card_precision": 0.9991928974979822,
+     "card_recall": 0.8713080168776371,
+     "distinct_cards": 474,
+     "ms_per_image": 2928.4375,
+     "ms_per_box": 45.446168768186226,
+     "decklist": 1032,
+     "boxes": 1031,
+     "cards": 1031,
+     "correct": 925,
+     "resolved_correct": 920,
+     "resolved_wrong": 1,
+     "ms": 46855
     },
     "images": [
      {
@@ -129,8 +29,9 @@
       "cards": 55,
       "correct": 54,
       "resolved_correct": 54,
+      "resolved_wrong": 0,
       "card_px": 125,
-      "ms": 1611
+      "ms": 2118
      },
      {
       "file": "dark-magician.jpg",
@@ -139,8 +40,9 @@
       "cards": 75,
       "correct": 71,
       "resolved_correct": 71,
+      "resolved_wrong": 0,
       "card_px": 126,
-      "ms": 2277
+      "ms": 3399
      },
      {
       "file": "sacred-beast.jpg",
@@ -149,8 +51,9 @@
       "cards": 70,
       "correct": 63,
       "resolved_correct": 63,
+      "resolved_wrong": 0,
       "card_px": 128,
-      "ms": 2340
+      "ms": 3495
      },
      {
       "file": "dracotail.jpg",
@@ -159,140 +62,162 @@
       "cards": 70,
       "correct": 70,
       "resolved_correct": 70,
+      "resolved_wrong": 0,
       "card_px": 127,
-      "ms": 1877
-     }
-    ]
-   },
-   {
-    "scale": 0.5,
-    "summary": {
-     "top1": 0.9333333333333333,
-     "recall": 0.5148148148148148,
-     "ms_per_image": 4326.5,
-     "ms_per_box": 64.0962962962963,
-     "decklist": 270,
-     "boxes": 270,
-     "cards": 270,
-     "correct": 252,
-     "resolved_correct": 139,
-     "ms": 17306
-    },
-    "images": [
-     {
-      "file": "snake-eye.jpg",
-      "decklist": 55,
-      "boxes": 55,
-      "cards": 55,
-      "correct": 51,
-      "resolved_correct": 31,
-      "card_px": 63,
-      "ms": 3287
+      "ms": 2479
      },
      {
-      "file": "dark-magician.jpg",
+      "file": "mathmech.jpg",
+      "decklist": 60,
+      "boxes": 60,
+      "cards": 60,
+      "correct": 57,
+      "resolved_correct": 57,
+      "resolved_wrong": 0,
+      "card_px": 126,
+      "ms": 2734
+     },
+     {
+      "file": "branded.jpg",
       "decklist": 75,
       "boxes": 75,
       "cards": 75,
-      "correct": 71,
-      "resolved_correct": 47,
-      "card_px": 64,
-      "ms": 4284
+      "correct": 75,
+      "resolved_correct": 75,
+      "resolved_wrong": 0,
+      "card_px": 126,
+      "ms": 2785
      },
      {
-      "file": "sacred-beast.jpg",
-      "decklist": 70,
-      "boxes": 70,
-      "cards": 70,
-      "correct": 63,
-      "resolved_correct": 24,
-      "card_px": 64,
-      "ms": 5325
-     },
-     {
-      "file": "dracotail.jpg",
-      "decklist": 70,
-      "boxes": 70,
-      "cards": 70,
-      "correct": 67,
-      "resolved_correct": 37,
-      "card_px": 64,
-      "ms": 4410
-     }
-    ]
-   },
-   {
-    "scale": 0.35,
-    "summary": {
-     "top1": 0.5333333333333333,
-     "recall": 0.0962962962962963,
-     "ms_per_image": 6499.5,
-     "ms_per_box": 96.28888888888889,
-     "decklist": 270,
-     "boxes": 270,
-     "cards": 270,
-     "correct": 144,
-     "resolved_correct": 26,
-     "ms": 25998
-    },
-    "images": [
-     {
-      "file": "snake-eye.jpg",
+      "file": "harpie-amazoness.jpg",
       "decklist": 55,
       "boxes": 55,
       "cards": 55,
       "correct": 34,
-      "resolved_correct": 4,
-      "card_px": 44,
-      "ms": 5385
+      "resolved_correct": 34,
+      "resolved_wrong": 0,
+      "card_px": 125,
+      "ms": 3751
      },
      {
-      "file": "dark-magician.jpg",
-      "decklist": 75,
-      "boxes": 75,
-      "cards": 75,
-      "correct": 48,
-      "resolved_correct": 12,
-      "card_px": 44,
-      "ms": 6616
+      "file": "artmage.jpg",
+      "decklist": 72,
+      "boxes": 72,
+      "cards": 72,
+      "correct": 54,
+      "resolved_correct": 54,
+      "resolved_wrong": 0,
+      "card_px": 127,
+      "ms": 3821
      },
      {
-      "file": "sacred-beast.jpg",
+      "file": "blue-eyes.jpg",
+      "decklist": 73,
+      "boxes": 72,
+      "cards": 72,
+      "correct": 66,
+      "resolved_correct": 66,
+      "resolved_wrong": 1,
+      "card_px": 126,
+      "ms": 2530
+     },
+     {
+      "file": "witchcrafter.jpg",
+      "decklist": 66,
+      "boxes": 66,
+      "cards": 66,
+      "correct": 53,
+      "resolved_correct": 49,
+      "resolved_wrong": 0,
+      "card_px": 127,
+      "ms": 3937
+     },
+     {
+      "file": "maliss.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 55,
+      "resolved_wrong": 0,
+      "card_px": 126,
+      "ms": 1969
+     },
+     {
+      "file": "sky-striker.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 54,
+      "resolved_wrong": 0,
+      "card_px": 125,
+      "ms": 1934
+     },
+     {
+      "file": "yummy.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 55,
+      "resolved_wrong": 0,
+      "card_px": 125,
+      "ms": 2301
+     },
+     {
+      "file": "ryzeal-mitsurugi.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 52,
+      "resolved_correct": 52,
+      "resolved_wrong": 0,
+      "card_px": 125,
+      "ms": 2144
+     },
+     {
+      "file": "angelechy.jpg",
       "decklist": 70,
       "boxes": 70,
       "cards": 70,
-      "correct": 31,
-      "resolved_correct": 5,
-      "card_px": 45,
-      "ms": 7100
+      "correct": 52,
+      "resolved_correct": 52,
+      "resolved_wrong": 0,
+      "card_px": 126,
+      "ms": 3910
      },
      {
-      "file": "dracotail.jpg",
-      "decklist": 70,
-      "boxes": 70,
-      "cards": 70,
-      "correct": 31,
-      "resolved_correct": 5,
-      "card_px": 45,
-      "ms": 6897
+      "file": "toon-tri-brigade.jpg",
+      "decklist": 71,
+      "boxes": 71,
+      "cards": 71,
+      "correct": 59,
+      "resolved_correct": 59,
+      "resolved_wrong": 0,
+      "card_px": 127,
+      "ms": 3548
      }
     ]
-   }
-  ],
-  "after": [
+   },
    {
-    "scale": 1.0,
+    "scale": 0.75,
     "summary": {
-     "top1": 0.9555555555555556,
-     "recall": 0.9555555555555556,
-     "ms_per_image": 2557.25,
-     "ms_per_box": 37.885185185185186,
-     "decklist": 270,
-     "boxes": 270,
-     "cards": 270,
-     "correct": 258,
-     "resolved_correct": 258,
-     "ms": 10229
+     "top1": 0.8971871968962173,
+     "recall": 0.8362403100775194,
+     "precision": 0.9988425925925926,
+     "card_precision": 0.9991386735572783,
+     "card_recall": 0.8047412835887187,
+     "distinct_cards": 474,
+     "ms_per_image": 3383.5,
+     "ms_per_box": 52.5082444228904,
+     "decklist": 1032,
+     "boxes": 1031,
+     "cards": 1031,
+     "correct": 925,
+     "resolved_correct": 863,
+     "resolved_wrong": 1,
+     "ms": 54136
     },
     "images": [
      {
@@ -301,9 +226,10 @@
       "boxes": 55,
       "cards": 55,
       "correct": 54,
-      "resolved_correct": 54,
-      "card_px": 125,
-      "ms": 1999
+      "resolved_correct": 50,
+      "resolved_wrong": 0,
+      "card_px": 94,
+      "ms": 2322
      },
      {
       "file": "dark-magician.jpg",
@@ -311,9 +237,10 @@
       "boxes": 75,
       "cards": 75,
       "correct": 71,
-      "resolved_correct": 71,
-      "card_px": 126,
-      "ms": 2849
+      "resolved_correct": 68,
+      "resolved_wrong": 0,
+      "card_px": 95,
+      "ms": 3181
      },
      {
       "file": "sacred-beast.jpg",
@@ -321,9 +248,10 @@
       "boxes": 70,
       "cards": 70,
       "correct": 63,
-      "resolved_correct": 63,
-      "card_px": 128,
-      "ms": 2989
+      "resolved_correct": 60,
+      "resolved_wrong": 0,
+      "card_px": 96,
+      "ms": 3749
      },
      {
       "file": "dracotail.jpg",
@@ -331,25 +259,163 @@
       "boxes": 70,
       "cards": 70,
       "correct": 70,
-      "resolved_correct": 70,
-      "card_px": 127,
-      "ms": 2392
+      "resolved_correct": 61,
+      "resolved_wrong": 0,
+      "card_px": 96,
+      "ms": 3338
+     },
+     {
+      "file": "mathmech.jpg",
+      "decklist": 60,
+      "boxes": 60,
+      "cards": 60,
+      "correct": 57,
+      "resolved_correct": 55,
+      "resolved_wrong": 0,
+      "card_px": 95,
+      "ms": 2614
+     },
+     {
+      "file": "branded.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 75,
+      "resolved_correct": 68,
+      "resolved_wrong": 0,
+      "card_px": 95,
+      "ms": 3530
+     },
+     {
+      "file": "harpie-amazoness.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 34,
+      "resolved_correct": 34,
+      "resolved_wrong": 0,
+      "card_px": 94,
+      "ms": 4457
+     },
+     {
+      "file": "artmage.jpg",
+      "decklist": 72,
+      "boxes": 72,
+      "cards": 72,
+      "correct": 54,
+      "resolved_correct": 45,
+      "resolved_wrong": 0,
+      "card_px": 96,
+      "ms": 5657
+     },
+     {
+      "file": "blue-eyes.jpg",
+      "decklist": 73,
+      "boxes": 72,
+      "cards": 72,
+      "correct": 66,
+      "resolved_correct": 66,
+      "resolved_wrong": 1,
+      "card_px": 95,
+      "ms": 2821
+     },
+     {
+      "file": "witchcrafter.jpg",
+      "decklist": 66,
+      "boxes": 66,
+      "cards": 66,
+      "correct": 53,
+      "resolved_correct": 41,
+      "resolved_wrong": 0,
+      "card_px": 95,
+      "ms": 4934
+     },
+     {
+      "file": "maliss.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 55,
+      "resolved_wrong": 0,
+      "card_px": 95,
+      "ms": 2155
+     },
+     {
+      "file": "sky-striker.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 53,
+      "resolved_wrong": 0,
+      "card_px": 95,
+      "ms": 2088
+     },
+     {
+      "file": "yummy.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 48,
+      "resolved_wrong": 0,
+      "card_px": 94,
+      "ms": 2707
+     },
+     {
+      "file": "ryzeal-mitsurugi.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 52,
+      "resolved_correct": 51,
+      "resolved_wrong": 0,
+      "card_px": 94,
+      "ms": 2294
+     },
+     {
+      "file": "angelechy.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 52,
+      "resolved_correct": 50,
+      "resolved_wrong": 0,
+      "card_px": 95,
+      "ms": 4543
+     },
+     {
+      "file": "toon-tri-brigade.jpg",
+      "decklist": 71,
+      "boxes": 71,
+      "cards": 71,
+      "correct": 59,
+      "resolved_correct": 58,
+      "resolved_wrong": 0,
+      "card_px": 96,
+      "ms": 3746
      }
     ]
    },
    {
     "scale": 0.5,
     "summary": {
-     "top1": 0.9296296296296296,
-     "recall": 0.737037037037037,
-     "ms_per_image": 5580.5,
-     "ms_per_box": 82.67407407407407,
-     "decklist": 270,
-     "boxes": 270,
-     "cards": 270,
-     "correct": 251,
-     "resolved_correct": 199,
-     "ms": 22322
+     "top1": 0.8660194174757282,
+     "recall": 0.689922480620155,
+     "precision": 0.9916434540389972,
+     "card_precision": 0.994281045751634,
+     "card_recall": 0.6180213191205862,
+     "distinct_cards": 474,
+     "ms_per_image": 4512.4375,
+     "ms_per_box": 70.09611650485436,
+     "decklist": 1032,
+     "boxes": 1030,
+     "cards": 1030,
+     "correct": 892,
+     "resolved_correct": 712,
+     "resolved_wrong": 6,
+     "ms": 72199
     },
     "images": [
      {
@@ -359,8 +425,9 @@
       "cards": 55,
       "correct": 51,
       "resolved_correct": 46,
+      "resolved_wrong": 0,
       "card_px": 63,
-      "ms": 3599
+      "ms": 2965
      },
      {
       "file": "dark-magician.jpg",
@@ -369,8 +436,9 @@
       "cards": 75,
       "correct": 71,
       "resolved_correct": 57,
+      "resolved_wrong": 0,
       "card_px": 64,
-      "ms": 5305
+      "ms": 4895
      },
      {
       "file": "sacred-beast.jpg",
@@ -379,8 +447,9 @@
       "cards": 70,
       "correct": 62,
       "resolved_correct": 50,
+      "resolved_wrong": 0,
       "card_px": 64,
-      "ms": 6875
+      "ms": 4676
      },
      {
       "file": "dracotail.jpg",
@@ -389,24 +458,162 @@
       "cards": 70,
       "correct": 67,
       "resolved_correct": 46,
+      "resolved_wrong": 0,
       "card_px": 64,
-      "ms": 6543
+      "ms": 4660
+     },
+     {
+      "file": "mathmech.jpg",
+      "decklist": 60,
+      "boxes": 60,
+      "cards": 60,
+      "correct": 56,
+      "resolved_correct": 48,
+      "resolved_wrong": 0,
+      "card_px": 64,
+      "ms": 3424
+     },
+     {
+      "file": "branded.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 71,
+      "resolved_correct": 57,
+      "resolved_wrong": 1,
+      "card_px": 64,
+      "ms": 4299
+     },
+     {
+      "file": "harpie-amazoness.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 33,
+      "resolved_correct": 26,
+      "resolved_wrong": 3,
+      "card_px": 63,
+      "ms": 5180
+     },
+     {
+      "file": "artmage.jpg",
+      "decklist": 72,
+      "boxes": 72,
+      "cards": 72,
+      "correct": 52,
+      "resolved_correct": 32,
+      "resolved_wrong": 0,
+      "card_px": 64,
+      "ms": 6522
+     },
+     {
+      "file": "blue-eyes.jpg",
+      "decklist": 73,
+      "boxes": 71,
+      "cards": 71,
+      "correct": 66,
+      "resolved_correct": 63,
+      "resolved_wrong": 1,
+      "card_px": 64,
+      "ms": 3188
+     },
+     {
+      "file": "witchcrafter.jpg",
+      "decklist": 66,
+      "boxes": 66,
+      "cards": 66,
+      "correct": 48,
+      "resolved_correct": 35,
+      "resolved_wrong": 0,
+      "card_px": 64,
+      "ms": 5396
+     },
+     {
+      "file": "maliss.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 44,
+      "resolved_wrong": 0,
+      "card_px": 63,
+      "ms": 2950
+     },
+     {
+      "file": "sky-striker.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 47,
+      "resolved_wrong": 0,
+      "card_px": 63,
+      "ms": 2796
+     },
+     {
+      "file": "yummy.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 50,
+      "resolved_correct": 39,
+      "resolved_wrong": 0,
+      "card_px": 63,
+      "ms": 4608
+     },
+     {
+      "file": "ryzeal-mitsurugi.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 50,
+      "resolved_correct": 34,
+      "resolved_wrong": 0,
+      "card_px": 63,
+      "ms": 5029
+     },
+     {
+      "file": "angelechy.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 48,
+      "resolved_correct": 41,
+      "resolved_wrong": 1,
+      "card_px": 64,
+      "ms": 5748
+     },
+     {
+      "file": "toon-tri-brigade.jpg",
+      "decklist": 71,
+      "boxes": 71,
+      "cards": 71,
+      "correct": 57,
+      "resolved_correct": 47,
+      "resolved_wrong": 0,
+      "card_px": 64,
+      "ms": 5863
      }
     ]
    },
    {
     "scale": 0.35,
     "summary": {
-     "top1": 0.5740740740740741,
-     "recall": 0.12222222222222222,
-     "ms_per_image": 9061.75,
-     "ms_per_box": 134.24814814814815,
-     "decklist": 270,
-     "boxes": 270,
-     "cards": 270,
-     "correct": 155,
-     "resolved_correct": 33,
-     "ms": 36247
+     "top1": 0.5650485436893203,
+     "recall": 0.11143410852713179,
+     "precision": 0.9913793103448276,
+     "card_precision": 0.9935897435897435,
+     "card_recall": 0.0901083580963661,
+     "distinct_cards": 474,
+     "ms_per_image": 8264.4375,
+     "ms_per_box": 128.37961165048543,
+     "decklist": 1032,
+     "boxes": 1030,
+     "cards": 1030,
+     "correct": 582,
+     "resolved_correct": 115,
+     "resolved_wrong": 1,
+     "ms": 132231
     },
     "images": [
      {
@@ -416,8 +623,9 @@
       "cards": 55,
       "correct": 38,
       "resolved_correct": 5,
+      "resolved_wrong": 0,
       "card_px": 44,
-      "ms": 8625
+      "ms": 8011
      },
      {
       "file": "dark-magician.jpg",
@@ -426,8 +634,9 @@
       "cards": 75,
       "correct": 49,
       "resolved_correct": 14,
+      "resolved_wrong": 0,
       "card_px": 44,
-      "ms": 10163
+      "ms": 11025
      },
      {
       "file": "sacred-beast.jpg",
@@ -436,8 +645,9 @@
       "cards": 70,
       "correct": 33,
       "resolved_correct": 7,
+      "resolved_wrong": 0,
       "card_px": 45,
-      "ms": 9228
+      "ms": 9150
      },
      {
       "file": "dracotail.jpg",
@@ -446,8 +656,937 @@
       "cards": 70,
       "correct": 35,
       "resolved_correct": 7,
+      "resolved_wrong": 0,
       "card_px": 45,
-      "ms": 8231
+      "ms": 10453
+     },
+     {
+      "file": "mathmech.jpg",
+      "decklist": 60,
+      "boxes": 60,
+      "cards": 60,
+      "correct": 42,
+      "resolved_correct": 8,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 7536
+     },
+     {
+      "file": "branded.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 47,
+      "resolved_correct": 6,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 9354
+     },
+     {
+      "file": "harpie-amazoness.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 21,
+      "resolved_correct": 6,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 6448
+     },
+     {
+      "file": "artmage.jpg",
+      "decklist": 72,
+      "boxes": 72,
+      "cards": 72,
+      "correct": 28,
+      "resolved_correct": 5,
+      "resolved_wrong": 0,
+      "card_px": 45,
+      "ms": 8763
+     },
+     {
+      "file": "blue-eyes.jpg",
+      "decklist": 73,
+      "boxes": 71,
+      "cards": 71,
+      "correct": 53,
+      "resolved_correct": 8,
+      "resolved_wrong": 1,
+      "card_px": 45,
+      "ms": 9115
+     },
+     {
+      "file": "witchcrafter.jpg",
+      "decklist": 66,
+      "boxes": 66,
+      "cards": 66,
+      "correct": 23,
+      "resolved_correct": 3,
+      "resolved_wrong": 0,
+      "card_px": 45,
+      "ms": 8668
+     },
+     {
+      "file": "maliss.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 37,
+      "resolved_correct": 9,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 6617
+     },
+     {
+      "file": "sky-striker.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 36,
+      "resolved_correct": 9,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 6499
+     },
+     {
+      "file": "yummy.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 34,
+      "resolved_correct": 7,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 7005
+     },
+     {
+      "file": "ryzeal-mitsurugi.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 29,
+      "resolved_correct": 3,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 6930
+     },
+     {
+      "file": "angelechy.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 35,
+      "resolved_correct": 10,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 8197
+     },
+     {
+      "file": "toon-tri-brigade.jpg",
+      "decklist": 71,
+      "boxes": 71,
+      "cards": 71,
+      "correct": 42,
+      "resolved_correct": 8,
+      "resolved_wrong": 0,
+      "card_px": 45,
+      "ms": 8460
+     }
+    ]
+   }
+  ]
+ },
+ "after": {
+  "runs": [
+   {
+    "scale": 1.0,
+    "summary": {
+     "top1": 0.8971871968962173,
+     "recall": 0.8924418604651163,
+     "precision": 0.9989154013015185,
+     "card_precision": 0.999194847020934,
+     "card_recall": 0.8734177215189873,
+     "distinct_cards": 474,
+     "ms_per_image": 3169.5,
+     "ms_per_box": 49.187196896217266,
+     "decklist": 1032,
+     "boxes": 1031,
+     "cards": 1031,
+     "correct": 925,
+     "resolved_correct": 921,
+     "resolved_wrong": 1,
+     "ms": 50712
+    },
+    "images": [
+     {
+      "file": "snake-eye.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 54,
+      "resolved_correct": 54,
+      "resolved_wrong": 0,
+      "card_px": 125,
+      "ms": 2342
+     },
+     {
+      "file": "dark-magician.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 71,
+      "resolved_correct": 71,
+      "resolved_wrong": 0,
+      "card_px": 126,
+      "ms": 3671
+     },
+     {
+      "file": "sacred-beast.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 63,
+      "resolved_correct": 63,
+      "resolved_wrong": 0,
+      "card_px": 128,
+      "ms": 3744
+     },
+     {
+      "file": "dracotail.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 70,
+      "resolved_correct": 70,
+      "resolved_wrong": 0,
+      "card_px": 127,
+      "ms": 2546
+     },
+     {
+      "file": "mathmech.jpg",
+      "decklist": 60,
+      "boxes": 60,
+      "cards": 60,
+      "correct": 57,
+      "resolved_correct": 57,
+      "resolved_wrong": 0,
+      "card_px": 126,
+      "ms": 2415
+     },
+     {
+      "file": "branded.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 75,
+      "resolved_correct": 75,
+      "resolved_wrong": 0,
+      "card_px": 126,
+      "ms": 2675
+     },
+     {
+      "file": "harpie-amazoness.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 34,
+      "resolved_correct": 34,
+      "resolved_wrong": 0,
+      "card_px": 125,
+      "ms": 4322
+     },
+     {
+      "file": "artmage.jpg",
+      "decklist": 72,
+      "boxes": 72,
+      "cards": 72,
+      "correct": 54,
+      "resolved_correct": 54,
+      "resolved_wrong": 0,
+      "card_px": 127,
+      "ms": 4681
+     },
+     {
+      "file": "blue-eyes.jpg",
+      "decklist": 73,
+      "boxes": 72,
+      "cards": 72,
+      "correct": 66,
+      "resolved_correct": 66,
+      "resolved_wrong": 1,
+      "card_px": 126,
+      "ms": 3134
+     },
+     {
+      "file": "witchcrafter.jpg",
+      "decklist": 66,
+      "boxes": 66,
+      "cards": 66,
+      "correct": 53,
+      "resolved_correct": 50,
+      "resolved_wrong": 0,
+      "card_px": 127,
+      "ms": 4146
+     },
+     {
+      "file": "maliss.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 55,
+      "resolved_wrong": 0,
+      "card_px": 126,
+      "ms": 2024
+     },
+     {
+      "file": "sky-striker.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 54,
+      "resolved_wrong": 0,
+      "card_px": 125,
+      "ms": 2367
+     },
+     {
+      "file": "yummy.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 55,
+      "resolved_wrong": 0,
+      "card_px": 125,
+      "ms": 2253
+     },
+     {
+      "file": "ryzeal-mitsurugi.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 52,
+      "resolved_correct": 52,
+      "resolved_wrong": 0,
+      "card_px": 125,
+      "ms": 2317
+     },
+     {
+      "file": "angelechy.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 52,
+      "resolved_correct": 52,
+      "resolved_wrong": 0,
+      "card_px": 126,
+      "ms": 4258
+     },
+     {
+      "file": "toon-tri-brigade.jpg",
+      "decklist": 71,
+      "boxes": 71,
+      "cards": 71,
+      "correct": 59,
+      "resolved_correct": 59,
+      "resolved_wrong": 0,
+      "card_px": 127,
+      "ms": 3817
+     }
+    ]
+   },
+   {
+    "scale": 0.75,
+    "summary": {
+     "top1": 0.8971871968962173,
+     "recall": 0.8614341085271318,
+     "precision": 0.998876404494382,
+     "card_precision": 0.9991666666666668,
+     "card_recall": 0.8369142793693094,
+     "distinct_cards": 474,
+     "ms_per_image": 3492.0,
+     "ms_per_box": 54.192046556741026,
+     "decklist": 1032,
+     "boxes": 1031,
+     "cards": 1031,
+     "correct": 925,
+     "resolved_correct": 889,
+     "resolved_wrong": 1,
+     "ms": 55872
+    },
+    "images": [
+     {
+      "file": "snake-eye.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 54,
+      "resolved_correct": 51,
+      "resolved_wrong": 0,
+      "card_px": 94,
+      "ms": 2629
+     },
+     {
+      "file": "dark-magician.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 71,
+      "resolved_correct": 69,
+      "resolved_wrong": 0,
+      "card_px": 95,
+      "ms": 3420
+     },
+     {
+      "file": "sacred-beast.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 63,
+      "resolved_correct": 63,
+      "resolved_wrong": 0,
+      "card_px": 96,
+      "ms": 3997
+     },
+     {
+      "file": "dracotail.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 70,
+      "resolved_correct": 66,
+      "resolved_wrong": 0,
+      "card_px": 96,
+      "ms": 3591
+     },
+     {
+      "file": "mathmech.jpg",
+      "decklist": 60,
+      "boxes": 60,
+      "cards": 60,
+      "correct": 57,
+      "resolved_correct": 57,
+      "resolved_wrong": 0,
+      "card_px": 95,
+      "ms": 3089
+     },
+     {
+      "file": "branded.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 75,
+      "resolved_correct": 70,
+      "resolved_wrong": 0,
+      "card_px": 95,
+      "ms": 3725
+     },
+     {
+      "file": "harpie-amazoness.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 34,
+      "resolved_correct": 34,
+      "resolved_wrong": 0,
+      "card_px": 94,
+      "ms": 4395
+     },
+     {
+      "file": "artmage.jpg",
+      "decklist": 72,
+      "boxes": 72,
+      "cards": 72,
+      "correct": 54,
+      "resolved_correct": 49,
+      "resolved_wrong": 0,
+      "card_px": 96,
+      "ms": 5505
+     },
+     {
+      "file": "blue-eyes.jpg",
+      "decklist": 73,
+      "boxes": 72,
+      "cards": 72,
+      "correct": 66,
+      "resolved_correct": 66,
+      "resolved_wrong": 1,
+      "card_px": 95,
+      "ms": 3181
+     },
+     {
+      "file": "witchcrafter.jpg",
+      "decklist": 66,
+      "boxes": 66,
+      "cards": 66,
+      "correct": 53,
+      "resolved_correct": 45,
+      "resolved_wrong": 0,
+      "card_px": 95,
+      "ms": 4968
+     },
+     {
+      "file": "maliss.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 55,
+      "resolved_wrong": 0,
+      "card_px": 95,
+      "ms": 1819
+     },
+     {
+      "file": "sky-striker.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 54,
+      "resolved_wrong": 0,
+      "card_px": 95,
+      "ms": 2163
+     },
+     {
+      "file": "yummy.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 49,
+      "resolved_wrong": 0,
+      "card_px": 94,
+      "ms": 3045
+     },
+     {
+      "file": "ryzeal-mitsurugi.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 52,
+      "resolved_correct": 52,
+      "resolved_wrong": 0,
+      "card_px": 94,
+      "ms": 2413
+     },
+     {
+      "file": "angelechy.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 52,
+      "resolved_correct": 51,
+      "resolved_wrong": 0,
+      "card_px": 95,
+      "ms": 4355
+     },
+     {
+      "file": "toon-tri-brigade.jpg",
+      "decklist": 71,
+      "boxes": 71,
+      "cards": 71,
+      "correct": 59,
+      "resolved_correct": 58,
+      "resolved_wrong": 0,
+      "card_px": 96,
+      "ms": 3577
+     }
+    ]
+   },
+   {
+    "scale": 0.5,
+    "summary": {
+     "top1": 0.8660194174757282,
+     "recall": 0.6937984496124031,
+     "precision": 0.9916897506925207,
+     "card_precision": 0.9943181818181818,
+     "card_recall": 0.6232076763639056,
+     "distinct_cards": 474,
+     "ms_per_image": 4334.75,
+     "ms_per_box": 67.33592233009709,
+     "decklist": 1032,
+     "boxes": 1030,
+     "cards": 1030,
+     "correct": 892,
+     "resolved_correct": 716,
+     "resolved_wrong": 6,
+     "ms": 69356
+    },
+    "images": [
+     {
+      "file": "snake-eye.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 51,
+      "resolved_correct": 46,
+      "resolved_wrong": 0,
+      "card_px": 63,
+      "ms": 2834
+     },
+     {
+      "file": "dark-magician.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 71,
+      "resolved_correct": 57,
+      "resolved_wrong": 0,
+      "card_px": 64,
+      "ms": 4359
+     },
+     {
+      "file": "sacred-beast.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 62,
+      "resolved_correct": 50,
+      "resolved_wrong": 0,
+      "card_px": 64,
+      "ms": 4261
+     },
+     {
+      "file": "dracotail.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 67,
+      "resolved_correct": 47,
+      "resolved_wrong": 0,
+      "card_px": 64,
+      "ms": 4968
+     },
+     {
+      "file": "mathmech.jpg",
+      "decklist": 60,
+      "boxes": 60,
+      "cards": 60,
+      "correct": 56,
+      "resolved_correct": 48,
+      "resolved_wrong": 0,
+      "card_px": 64,
+      "ms": 3656
+     },
+     {
+      "file": "branded.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 71,
+      "resolved_correct": 57,
+      "resolved_wrong": 1,
+      "card_px": 64,
+      "ms": 4526
+     },
+     {
+      "file": "harpie-amazoness.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 33,
+      "resolved_correct": 26,
+      "resolved_wrong": 3,
+      "card_px": 63,
+      "ms": 5003
+     },
+     {
+      "file": "artmage.jpg",
+      "decklist": 72,
+      "boxes": 72,
+      "cards": 72,
+      "correct": 52,
+      "resolved_correct": 32,
+      "resolved_wrong": 0,
+      "card_px": 64,
+      "ms": 6228
+     },
+     {
+      "file": "blue-eyes.jpg",
+      "decklist": 73,
+      "boxes": 71,
+      "cards": 71,
+      "correct": 66,
+      "resolved_correct": 63,
+      "resolved_wrong": 1,
+      "card_px": 64,
+      "ms": 3161
+     },
+     {
+      "file": "witchcrafter.jpg",
+      "decklist": 66,
+      "boxes": 66,
+      "cards": 66,
+      "correct": 48,
+      "resolved_correct": 35,
+      "resolved_wrong": 0,
+      "card_px": 64,
+      "ms": 6121
+     },
+     {
+      "file": "maliss.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 44,
+      "resolved_wrong": 0,
+      "card_px": 63,
+      "ms": 3149
+     },
+     {
+      "file": "sky-striker.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 55,
+      "resolved_correct": 47,
+      "resolved_wrong": 0,
+      "card_px": 63,
+      "ms": 3045
+     },
+     {
+      "file": "yummy.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 50,
+      "resolved_correct": 39,
+      "resolved_wrong": 0,
+      "card_px": 63,
+      "ms": 4097
+     },
+     {
+      "file": "ryzeal-mitsurugi.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 50,
+      "resolved_correct": 36,
+      "resolved_wrong": 0,
+      "card_px": 63,
+      "ms": 3846
+     },
+     {
+      "file": "angelechy.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 48,
+      "resolved_correct": 42,
+      "resolved_wrong": 1,
+      "card_px": 64,
+      "ms": 5102
+     },
+     {
+      "file": "toon-tri-brigade.jpg",
+      "decklist": 71,
+      "boxes": 71,
+      "cards": 71,
+      "correct": 57,
+      "resolved_correct": 47,
+      "resolved_wrong": 0,
+      "card_px": 64,
+      "ms": 5000
+     }
+    ]
+   },
+   {
+    "scale": 0.35,
+    "summary": {
+     "top1": 0.5650485436893203,
+     "recall": 0.12403100775193798,
+     "precision": 0.9922480620155039,
+     "card_precision": 0.9942528735632183,
+     "card_recall": 0.10314331891613704,
+     "distinct_cards": 474,
+     "ms_per_image": 7888.125,
+     "ms_per_box": 122.53398058252426,
+     "decklist": 1032,
+     "boxes": 1030,
+     "cards": 1030,
+     "correct": 582,
+     "resolved_correct": 128,
+     "resolved_wrong": 1,
+     "ms": 126210
+    },
+    "images": [
+     {
+      "file": "snake-eye.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 38,
+      "resolved_correct": 5,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 6612
+     },
+     {
+      "file": "dark-magician.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 49,
+      "resolved_correct": 16,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 8603
+     },
+     {
+      "file": "sacred-beast.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 33,
+      "resolved_correct": 8,
+      "resolved_wrong": 0,
+      "card_px": 45,
+      "ms": 8218
+     },
+     {
+      "file": "dracotail.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 35,
+      "resolved_correct": 7,
+      "resolved_wrong": 0,
+      "card_px": 45,
+      "ms": 8313
+     },
+     {
+      "file": "mathmech.jpg",
+      "decklist": 60,
+      "boxes": 60,
+      "cards": 60,
+      "correct": 42,
+      "resolved_correct": 9,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 6947
+     },
+     {
+      "file": "branded.jpg",
+      "decklist": 75,
+      "boxes": 75,
+      "cards": 75,
+      "correct": 47,
+      "resolved_correct": 8,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 9383
+     },
+     {
+      "file": "harpie-amazoness.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 21,
+      "resolved_correct": 6,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 6713
+     },
+     {
+      "file": "artmage.jpg",
+      "decklist": 72,
+      "boxes": 72,
+      "cards": 72,
+      "correct": 28,
+      "resolved_correct": 6,
+      "resolved_wrong": 0,
+      "card_px": 45,
+      "ms": 8771
+     },
+     {
+      "file": "blue-eyes.jpg",
+      "decklist": 73,
+      "boxes": 71,
+      "cards": 71,
+      "correct": 53,
+      "resolved_correct": 10,
+      "resolved_wrong": 1,
+      "card_px": 45,
+      "ms": 8358
+     },
+     {
+      "file": "witchcrafter.jpg",
+      "decklist": 66,
+      "boxes": 66,
+      "cards": 66,
+      "correct": 23,
+      "resolved_correct": 3,
+      "resolved_wrong": 0,
+      "card_px": 45,
+      "ms": 8652
+     },
+     {
+      "file": "maliss.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 37,
+      "resolved_correct": 10,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 6707
+     },
+     {
+      "file": "sky-striker.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 36,
+      "resolved_correct": 9,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 6573
+     },
+     {
+      "file": "yummy.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 34,
+      "resolved_correct": 9,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 7338
+     },
+     {
+      "file": "ryzeal-mitsurugi.jpg",
+      "decklist": 55,
+      "boxes": 55,
+      "cards": 55,
+      "correct": 29,
+      "resolved_correct": 3,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 7628
+     },
+     {
+      "file": "angelechy.jpg",
+      "decklist": 70,
+      "boxes": 70,
+      "cards": 70,
+      "correct": 35,
+      "resolved_correct": 11,
+      "resolved_wrong": 0,
+      "card_px": 44,
+      "ms": 8438
+     },
+     {
+      "file": "toon-tri-brigade.jpg",
+      "decklist": 71,
+      "boxes": 71,
+      "cards": 71,
+      "correct": 42,
+      "resolved_correct": 8,
+      "resolved_wrong": 0,
+      "card_px": 45,
+      "ms": 8956
      }
     ]
    }
