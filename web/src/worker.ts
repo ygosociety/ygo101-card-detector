@@ -8,6 +8,7 @@ import { toRgb } from "./image.ts";
 import { IMGSZ, IdMap, pyRound } from "./postprocess.ts";
 import { fetchAll } from "./files.ts";
 import { PROTOCOL_VERSION, type Backend, type FromWorker, type ToWorker } from "./protocol.ts";
+import { timedWarmup, warmVit } from "./warmup.ts";
 
 type Stage = Extract<FromWorker, { type: "error" }>["stage"];
 let detector: CardDetector | null = null;
@@ -32,10 +33,12 @@ async function init(msg: Extract<ToWorker, { type: "init" }>) {
   }
   const labels = JSON.parse(new TextDecoder().decode(files.labels)) as string[];
   const idMap = new IdMap(JSON.parse(new TextDecoder().decode(files.idMap)));
-  detector = new CardDetector(ort, yolo, vit, labels, idMap);
-  const t = performance.now();
-  await detector.detect({ width: 64, height: 64, data: new Uint8Array(64 * 64 * 3) });
-  post({ type: "ready", backend: msg.backend, warmupMs: performance.now() - t });
+  const d = (detector = new CardDetector(ort, yolo, vit, labels, idMap));
+  // The first run compiles the WebGPU shaders (seconds); only the second, warm run is timed. The blank
+  // image has no cards, so one ViT crop is warmed on its own (else the first real scan pays its compile).
+  const blank = { width: 64, height: 64, data: new Uint8Array(64 * 64 * 3) };
+  const warmupMs = await timedWarmup(() => d.detect(blank), [() => warmVit(ort, vit)]);
+  post({ type: "ready", backend: msg.backend, warmupMs });
 }
 
 self.onmessage = async (ev: MessageEvent<ToWorker>) => {

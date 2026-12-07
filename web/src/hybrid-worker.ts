@@ -8,6 +8,7 @@ import { detectHybrid, type Vit } from "./hybrid.ts";
 import { toRgb } from "./image.ts";
 import { IMGSZ, IdMap, pyRound } from "./postprocess.ts";
 import { PROTOCOL_VERSION, type Backend, type DetectedCard, type FromWorker, type ToWorker } from "./protocol.ts";
+import { timedWarmup, warmVit } from "./warmup.ts";
 
 type Stage = Extract<FromWorker, { type: "error" }>["stage"];
 type Ort = typeof import("onnxruntime-web");
@@ -35,9 +36,11 @@ async function init(msg: Extract<ToWorker, { type: "init" }>) {
   const idx = loadIndex(files.hashBin, dec(files.hashMeta));
   const vit: Vit = { session, labels: dec(files.labels), idMap: new IdMap(dec(files.idMap)), batch: 8 };
   state = { ort, yolo, idx, vit };
-  const t = performance.now();
-  await detectHybrid(ort, yolo, idx, vit, { width: 64, height: 64, data: new Uint8Array(64 * 64 * 3) });
-  post({ type: "ready", backend: msg.backend, warmupMs: performance.now() - t });
+  // The first run compiles the WebGPU shaders (seconds); only the second, warm run is timed. The blank
+  // image has no cards, so one ViT crop is warmed on its own (else the first real scan pays its compile).
+  const blank = { width: 64, height: 64, data: new Uint8Array(64 * 64 * 3) };
+  const warmupMs = await timedWarmup(() => detectHybrid(ort, yolo, idx, vit, blank), [() => warmVit(ort, session)]);
+  post({ type: "ready", backend: msg.backend, warmupMs });
 }
 
 self.onmessage = async (ev: MessageEvent<ToWorker>) => {
