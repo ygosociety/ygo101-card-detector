@@ -9,7 +9,15 @@ export interface Manifest {
   version: string; // detector tag + model revision, e.g. "v1.1.0-7a690ee"
   source: string; // Corresponding Source (AGPL-3.0 section 6), the repo at this tag
   license: "AGPL-3.0-or-later";
-  files: Record<"yolo" | "vit" | "labels" | "idMap", { path: string; bytes: number; sha256: string }>;
+  files: Record<"yolo" | "vit" | "labels" | "idMap", ManifestFile> &
+    // the hybrid worker (art hash + ViT on ambiguous cards) also needs the art-hash index
+    Partial<Record<"hashBin" | "hashMeta", ManifestFile>>;
+}
+
+export interface ManifestFile {
+  path: string;
+  bytes: number;
+  sha256: string;
 }
 
 export type Backend = "webgpu" | "wasm";

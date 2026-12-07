@@ -4,8 +4,8 @@
 // browser/bench75_page.ts.
 import { CardDetector } from "../src/detector.ts";
 import { IdMap, pyRound, type Rgb } from "../src/postprocess.ts";
-import { detectHash, loadIndex, type HashIndex } from "./arthash.ts";
-import { detectHybrid } from "./hybrid.ts";
+import { detectHash, loadIndex, type HashIndex } from "../src/arthash.ts";
+import { detectHybrid } from "../src/hybrid.ts";
 
 type Ort = typeof import("onnxruntime-web");
 

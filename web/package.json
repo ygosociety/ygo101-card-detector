@@ -8,7 +8,7 @@
   "scripts": {
     "test": "node --experimental-strip-types --test test/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "build": "esbuild src/worker.ts --bundle --format=esm --target=es2022 --external:onnxruntime-web --outfile=dist/card-detector.worker.js --legal-comments=inline"
+    "build": "esbuild src/worker.ts --bundle --format=esm --target=es2022 --external:onnxruntime-web --outfile=dist/card-detector.worker.js --legal-comments=inline && esbuild src/hybrid-worker.ts --bundle --format=esm --target=es2022 --external:onnxruntime-web --outfile=dist/card-detector-hybrid.worker.js --legal-comments=inline"
   },
   "peerDependencies": {
     "onnxruntime-web": "1.31.1"

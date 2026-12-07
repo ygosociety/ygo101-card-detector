@@ -5,10 +5,19 @@ import type { InferenceSession, Tensor } from "onnxruntime-web";
 import {
   CROP, IdMap, MIN_RESOLVE_CONF, ROTATION_RETRY_CONF, SMALL_BOX_BLUR, SMALL_BOX_PX,
   corners, gaussBlur, parseLabel, resolveFloor, rotate, top1, vitInput, warp, type Rgb,
-} from "../src/postprocess.ts";
+} from "./postprocess.ts";
 import { detectHash, type HashIndex } from "./arthash.ts";
 
 type Ort = typeof import("onnxruntime-web");
+
+/** Defaults measured on the T324 gate set (6.6 % of cards sent to the ViT). */
+export const HYBRID_D = 88;
+export const HYBRID_M = 8;
+
+/** A card goes to the ViT when its art hash is far (dist > D) or ambiguous (margin to the best other card < M). */
+export function needsVit(c: { dist: number; margin: number }, D = HYBRID_D, M = HYBRID_M): boolean {
+  return c.dist > D || c.margin < M;
+}
 
 export interface Vit { session: InferenceSession; labels: string[]; idMap: IdMap; batch: number }
 
@@ -25,12 +34,12 @@ async function classify(ort: Ort, vit: Vit, crops: Uint8Array[]) {
   return res;
 }
 
-export async function detectHybrid(ort: Ort, yolo: InferenceSession, idx: HashIndex, vit: Vit, img: Rgb, D: number, M: number,
+export async function detectHybrid(ort: Ort, yolo: InferenceSession, idx: HashIndex, vit: Vit, img: Rgb, D = HYBRID_D, M = HYBRID_M,
   t?: { yolo: number; hash: number; vit: number; sent: number }, resized?: Rgb) {
   const tt = { yolo: 0, hash: 0 };
   const cards = await detectHash(ort, yolo, idx, img, tt, resized);
   const t2 = performance.now();
-  const sent = cards.flatMap((c, i) => (c.dist > D || c.margin < M ? [i] : []));
+  const sent = cards.flatMap((c, i) => (needsVit(c, D, M) ? [i] : []));
   const heights = sent.map((i) => cards[i].box_px);
   const crops = sent.map((i, j) => {
     const c = warp(img, corners(cards.boxes[i]));
@@ -42,7 +51,7 @@ export async function detectHybrid(ort: Ort, yolo: InferenceSession, idx: HashIn
     const pr = await classify(ort, vit, retry.flatMap((j) => ([1, 2, 3] as const).map((k) => rotate(crops[j], k))));
     retry.forEach((j, r) => { for (let k = 0; k < 3; k++) if (pr[r * 3 + k].p > best[j].p) best[j] = pr[r * 3 + k]; });
   }
-  const out = cards.map((c) => ({ ...c, resolved: true, via: "hash" }));
+  const out = cards.map((c, i) => ({ ...c, corners: corners(cards.boxes[i]), resolved: true, via: "hash" }));
   sent.forEach((i, j) => {
     const [name, imageId] = parseLabel(vit.labels[best[j].idx]);
     const cardId = vit.idMap.cardId(imageId);

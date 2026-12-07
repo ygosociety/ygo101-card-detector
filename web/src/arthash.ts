@@ -3,7 +3,7 @@
 // 256-bit perceptual hash of the art region, Hamming match per frame type. Same steps as
 // tools/arthash.py (the accuracy reference). Own code; no GetDeck code.
 import type { InferenceSession, Tensor } from "onnxruntime-web";
-import { IMGSZ, corners, homography, letterbox, probiou, type Obb, type Rgb } from "../src/postprocess.ts";
+import { IMGSZ, corners, homography, letterbox, probiou, type Obb, type Rgb } from "./postprocess.ts";
 
 const A = 128;
 const ART: Record<0 | 1, [number, number, number, number]> = {
