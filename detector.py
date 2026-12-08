@@ -128,6 +128,10 @@ class CardMatch(CardSummary):
     image_id: int | None
     # detect() only: the box's height in pixels (resolve_floor).
     box_px: NotRequired[float]
+    # detect() only: the box's 4 corners (x, y) in the input image's pixels, in YOLO's order.
+    corners: NotRequired[list[tuple[float, float]]]
+    # classify_crops() only: the position of the crop this match is for (low ones are dropped).
+    index: NotRequired[int]
 
 
 class Card(CardMatch):
@@ -346,6 +350,7 @@ def detect(image: ImageInput, top_k: int = 5) -> DetectResult:
                               top_k   list       — [{"name": str, "conf": float}, ...]
                               crop    ndarray    — 224x224 RGB crop of the card
                               box     int        — detection index (1-based)
+                              corners list       — the box's 4 (x, y) corners in the input's pixels
     """
     import cv2
     models = _loaded()
@@ -401,7 +406,7 @@ def detect(image: ImageInput, top_k: int = 5) -> DetectResult:
         rotated = _classify_rotations(rois, classifier, top_k, heights)
         classified = _retry_crops(bgr, box_corners, rotated, classifier, top_k, heights)
 
-    for nbox, (obb, (preds, card_roi)) in enumerate(zip(box_pts, classified)):
+    for nbox, (obb, pts, (preds, card_roi)) in enumerate(zip(box_pts, box_corners, classified)):
         top = preds[0]
         name, card_id, image_id = resolve_label(top["label"])
         conf = top["score"] * 100
@@ -427,6 +432,7 @@ def detect(image: ImageInput, top_k: int = 5) -> DetectResult:
             "top_k": _top_k(preds),
             "crop": cv2.cvtColor(card_roi, cv2.COLOR_BGR2RGB),
             "box_px": heights[nbox],
+            "corners": [(float(x), float(y)) for x, y in pts],
         })
 
     return {
@@ -557,7 +563,7 @@ def classify_crops(crops: list[np.ndarray], top_k: int = 5, min_conf: float = 3.
     with _model_lock:
         all_preds = _classify_batch(images, classifier, top_k)
 
-    for preds in all_preds:
+    for index, preds in enumerate(all_preds):
         top = preds[0]
         conf = top["score"] * 100
         if conf < min_conf:
@@ -570,6 +576,7 @@ def classify_crops(crops: list[np.ndarray], top_k: int = 5, min_conf: float = 3.
             "image_id": image_id,
             "conf": conf,
             "top_k": _top_k(preds),
+            "index": index,
         })
 
     return results

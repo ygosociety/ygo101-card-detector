@@ -224,7 +224,8 @@ def test_classify_crops_batched_matches_per_crop(index_models):
     np.testing.assert_allclose([c["conf"] for c in batched], [c["conf"] for c in singles], rtol=1e-5)
     assert [c["name"] for c in batched] == [detector.parse_label(_reference_top1(c))[0] for c in COLOURS]
     assert batched[0]["top_k"][0] == {"name": "Red Card", "conf": batched[0]["conf"]}
-    assert set(batched[0]) == {"name", "card_id", "image_id", "conf", "top_k"}
+    assert set(batched[0]) == {"name", "card_id", "image_id", "conf", "top_k", "index"}
+    assert [c["index"] for c in batched] == list(range(len(COLOURS)))
 
 
 def test_classify_crops_drops_low_confidence(index_models):
@@ -233,6 +234,8 @@ def test_classify_crops_drops_low_confidence(index_models):
     cut = sorted(c["conf"] for c in everything)[2]
     kept = detector.classify_crops(crops, top_k=1, min_conf=cut)
     assert [c["name"] for c in kept] == [c["name"] for c in everything if c["conf"] >= cut]
+    # index still names each kept match's crop after the low ones are dropped
+    assert [c["index"] for c in kept] == [i for i, c in enumerate(everything) if c["conf"] >= cut]
 
 
 # --- video frame sampling ------------------------------------------------------
@@ -514,6 +517,15 @@ def test_detect_classifies_every_box_when_rotation_is_unknown(stub_detect):
     cards = detector.detect(image)["cards"]
     assert [c["box"] for c in cards] == [1, 2, 3]
     assert all(c["name"].startswith("Card 0 255 0") for c in cards)
+
+
+def test_detect_returns_each_box_corners_in_image_pixels(stub_detect):
+    stub_detect(2)
+    image = np.zeros((48, 80, 3), dtype=np.uint8)  # not square: x and y must not swap
+    h, w = image.shape[:2]
+    cards = detector.detect(image)["cards"]
+    # The stub's normalised full-image box, scaled by the input's width and height.
+    assert all(c["corners"] == [(w, h), (w, 0.0), (0.0, 0.0), (0.0, h)] for c in cards)
 
 
 def test_detect_skips_other_rotations_when_rotation_0_is_confident(stub_detect):

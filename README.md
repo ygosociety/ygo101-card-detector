@@ -93,7 +93,8 @@ Each card has:
 | `conf` | Confidence, **0-100**. |
 | `resolved` | `true` when `card_id` is a catalogue card and `conf >= min_conf`: safe to treat as that card (e.g. add it to a collection). Clients should use this instead of their own threshold. |
 | `top_k` | Candidates `{name, conf}`. |
-| `section` | `main` / `extra` / `side` for Neuron deck exports (async jobs), else `null`. |
+| `corners` | The card's 4 corners `[x, y]` in the **uploaded image's** pixels (images only; `null` for videos). For a Neuron export it is the card's cell in the grid: the band crop and upscale are only preprocessing. What the positions mean (Main / Extra / Side, rows) is the client's call. |
+| `section` | Deprecated (use `corners`): `main` / `extra` / `side` for Neuron deck exports (async jobs), else `null`. |
 
 ```json
 {
@@ -106,6 +107,7 @@ Each card has:
       "conf": 87.3,
       "resolved": true,
       "section": null,
+      "corners": [[12.0, 40.5], [110.2, 40.5], [110.2, 183.0], [12.0, 183.0]],
       "top_k": [
         { "name": "Dark Magician", "conf": 87.3 },
         { "name": "Dark Magician Girl", "conf": 4.1 }

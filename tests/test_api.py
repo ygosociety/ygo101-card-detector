@@ -242,6 +242,15 @@ def test_card_to_dict_rounds_and_drops_internal_fields() -> None:
 def test_card_to_dict_without_card_id_or_section() -> None:
     out = api._card_to_dict(fake_card("Kuriboh", 50.0))
     assert out["card_id"] is None and out["section"] is None
+    assert "corners" not in out
+
+
+def test_card_to_dict_rounds_the_cards_corners_and_a_video_drops_them() -> None:
+    card = {**fake_card("Kuriboh", 50.0), "corners": [(1.04, 2.06), (3.0, 2.0), (3.0, 9.99), (1.0, 9.9)]}
+    assert api._card_to_dict(card)["corners"] == [(1.0, 2.1), (3.0, 2.0), (3.0, 10.0), (1.0, 9.9)]
+    assert api._card_to_dict(card, corners=[(5.0, 6.0)] * 4)["corners"] == [(5.0, 6.0)] * 4
+    assert "corners" not in api._card_to_dict(card, corners=[])
+    assert "corners" not in api._sorted_cards({"Kuriboh": card})[0]  # type: ignore[dict-item]
 
 
 # ── /health, /admin/stats, /jobs ──────────────────────────────────────────────
@@ -291,6 +300,7 @@ def test_detect_returns_cards(client: TestClient, recorded: list[tuple[str, str,
             "resolved": True,
             "top_k": [{"name": "Blue-Eyes White Dragon", "conf": 91.24}, {"name": "Other", "conf": 1.23}],
             "section": None,
+            "corners": None,
         }],
     }
     assert seen[0].shape == (40, 30, 3)
@@ -385,6 +395,28 @@ def test_async_job_grid_slices_neuron_exports(client: TestClient, jobs: QueueExe
     assert len(calls) == 3 and all(n > 0 for n in calls)
     assert {c["section"] for c in job["cards"]} == {"main", "extra", "side"}
     assert len(job["cards"]) == sum(calls)
+    # Every card carries its slot's corners in the uploaded image (500 x 1000), not the upscaled band.
+    tops = {}
+    for c in job["cards"]:
+        xs = [p[0] for p in c["corners"]]
+        ys = [p[1] for p in c["corners"]]
+        assert 0 <= min(xs) < max(xs) <= 500 and max(xs) - min(xs) == pytest.approx(50, abs=0.5)
+        tops.setdefault(c["section"], set()).add(round(min(ys)))
+    assert tops == {"main": {100, 310}, "extra": {600}, "side": {800}}
+
+
+def test_async_job_corners_follow_the_slot_when_low_confidence_crops_are_dropped(
+        client: TestClient, jobs: QueueExecutor, monkeypatch: pytest.MonkeyPatch) -> None:
+    def classify(crops: list[np.ndarray], min_conf: float = 3.0) -> list[detector.CardMatch]:
+        # Keep every third crop only; "index" says which one each match is.
+        return [{**fake_card(f"card{i}", 50.0), "index": i} for i in range(len(crops)) if i % 3 == 2]
+
+    monkeypatch.setattr(detector, "classify_crops", classify)
+    r = client.post("/detect/async", files={"file": ("n.png", png(neuron_export()), "image/png")})
+    jobs.run_all()
+    main = [c for c in client.get(f"/jobs/{r.json()['job_id']}").json()["cards"] if c["section"] == "main"]
+    # Main slots 2, 5, 8 (row 1) and 11, 14, 17 (row 2): columns 2, 5, 8 then 1, 4, 7.
+    assert [round(min(p[0] for p in c["corners"])) for c in main] == [100, 250, 400, 50, 200, 350]
 
 
 def test_async_job_with_neuron_false_does_not_grid_slice(client: TestClient, jobs: QueueExecutor,

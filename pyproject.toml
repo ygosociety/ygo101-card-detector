@@ -24,7 +24,7 @@ dependencies = [
 ]
 
 [tool.setuptools]
-py-modules = ["api", "detector", "stats", "builder_common", "video", "card_ids"]
+py-modules = ["api", "detector", "neuron", "stats", "builder_common", "video", "card_ids"]
 
 [tool.mypy]
 python_version = "3.11"

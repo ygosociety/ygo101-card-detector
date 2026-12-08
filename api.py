@@ -33,7 +33,7 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("ygo-detector")
@@ -49,6 +49,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 sys.path.insert(0, str(Path(__file__).parent))
 import detector
+import neuron
 import stats
 import video
 
@@ -173,7 +174,10 @@ class CardResult(BaseModel):
     conf: float = Field(description="Confidence, 0-100")
     resolved: bool = Field(default=False, description="card_id is a catalogue card and conf >= min_conf")
     top_k: list[Prediction]
-    section: str | None = None  # 'main' | 'extra' | 'side' for Neuron exports
+    section: str | None = None  # 'main' | 'extra' | 'side' for Neuron exports (deprecated: use corners)
+    corners: list[tuple[float, float]] | None = Field(
+        default=None,
+        description="The card's 4 corners (x, y) in the uploaded image's pixels; images only, not videos")
 
 
 class DetectResponse(BaseModel):
@@ -207,6 +211,7 @@ class CardDict(TypedDict):  # a card as returned to clients (the JSON form of Ca
     resolved: bool
     top_k: list[dict[str, str | float]]
     section: str | None
+    corners: NotRequired[list[tuple[float, float]]]
 
 
 class JobData(TypedDict):  # a job as stored in Redis (JobResponse without the id)
@@ -239,9 +244,15 @@ def _min_conf(min_conf: float | None) -> float:
 
 
 def _card_to_dict(card: detector.CardMatch, section: str | None = None,
-                  min_conf: float | None = None) -> CardDict:
+                  min_conf: float | None = None,
+                  corners: list[tuple[float, float]] | None = None) -> CardDict:
+    """
+    A card as clients get it. corners (original-image pixels) default to the card's own
+    (detect() sets them); a video passes [] since one frame's position means nothing there.
+    """
     card_id = card.get("card_id")
-    return {
+    pts = card.get("corners") if corners is None else corners
+    out: CardDict = {
         "name": card["name"],
         "card_id": card_id,
         "image_id": card.get("image_id"),
@@ -250,126 +261,21 @@ def _card_to_dict(card: detector.CardMatch, section: str | None = None,
         "top_k": [{"name": p["name"], "conf": round(p["conf"], 2)} for p in card["top_k"]],
         "section": section,
     }
+    if pts:
+        out["corners"] = [(round(float(x), 1), round(float(y), 1)) for x, y in pts]
+    return out
 
 
-# ── Neuron export detection ───────────────────────────────────────────────────
+# ── Neuron export detection (preprocessing: see neuron.py) ────────────────────
 
-_NEURON_SECTIONS = ["main", "extra", "side"]
-_HIGH_VAR = 600  # row pixel variance above this = card art, below = flat background
-
-
-class NeuronSection(TypedDict):
-    section: str      # 'main' | 'extra' | 'side'
-    img: np.ndarray   # the section's rows, cropped and upscaled (BGR)
+NeuronSection = neuron.NeuronSection
+_card_bands = neuron.card_bands
+_detect_neuron_sections = neuron.detect_sections
 
 
-def _card_bands(row_vars: np.ndarray, start_row: int, min_height: int) -> list[tuple[int, int]]:
-    """(first, last) row of each run of high-variance rows at least min_height tall."""
-    h = len(row_vars)
-    bands: list[tuple[int, int]] = []
-    in_band, start = False, 0
-    for y in range(start_row, h):
-        is_card = bool(row_vars[y] > _HIGH_VAR)
-        if is_card and not in_band:
-            in_band, start = True, y
-        elif not is_card and in_band:
-            if y - start >= min_height:
-                bands.append((start, y - 1))
-            in_band = False
-    if in_band and h - start >= min_height:
-        bands.append((start, h - 1))
-    return bands
-
-
-def _detect_neuron_sections(bgr: np.ndarray) -> list[NeuronSection] | None:
-    """
-    Detect if the image is a Neuron app deck export.
-    Returns one NeuronSection per deck zone,
-    or None if the image is not recognised as a Neuron export.
-
-    Detection logic:
-      - Neuron exports have a dark navy header in the top ~8% of the image.
-      - Below the header, card-art rows have high pixel variance; section-label
-        rows (uniform background) have low variance.  We find 1–3 high-variance
-        bands (Main / Extra / Side deck grids) and crop + upscale each one so
-        the detector sees cards at a useful resolution.
-    """
-    h, w = bgr.shape[:2]
-    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
-
-    row_means = gray.mean(axis=1)   # shape (h,)
-    row_vars  = gray.var(axis=1)    # shape (h,)
-
-    # ── 1. Dark header check ──────────────────────────────────────────────────
-    header_rows = max(1, int(h * 0.08))
-    if row_means[:header_rows].mean() > 110:
-        return None
-
-    # ── 2. Find high-variance (card art) regions after the header ─────────────
-    regions = _card_bands(row_vars, int(h * 0.08), min_height=max(5, int(h * 0.04)))
-    if len(regions) == 0:
-        return None
-
-    # ── 3. Merge card rows into deck sections (max 3: Main / Extra / Side) ────
-    # Each deck section may span multiple card rows separated by small gaps.
-    # Find the 2 largest inter-region gaps and use them as section boundaries.
-    if len(regions) <= 3:
-        # Each region is already a complete section
-        merged: list[list[tuple[int, int]]] = [[r] for r in regions]
-    else:
-        gaps = sorted(
-            [(regions[i + 1][0] - regions[i][1], i) for i in range(len(regions) - 1)],
-            reverse=True,
-        )
-        split_indices = sorted(g[1] for g in gaps[:2])
-        merged, prev = [], 0
-        for s in split_indices:
-            merged.append(regions[prev : s + 1])
-            prev = s + 1
-        merged.append(regions[prev:])
-        merged = [g for g in merged if g]
-
-    # ── 4. Crop and upscale each merged section ───────────────────────────────
-    # Neuron uses 10 cards per row; target ~150 px card width for the detector.
-    card_w = w / 10
-    scale  = max(2, int(np.ceil(150 / card_w)))
-
-    sections: list[NeuronSection] = []
-    for i, group in enumerate(merged[:3]):
-        y0     = group[0][0]
-        y1     = group[-1][1]
-        crop   = bgr[y0 : y1 + 1, :]
-        scaled = cv2.resize(crop, (w * scale, (y1 - y0 + 1) * scale),
-                            interpolation=cv2.INTER_LANCZOS4)
-        sections.append({"section": _NEURON_SECTIONS[i], "img": scaled})
-
-    return sections
-
-
-# ── Neuron grid slicer ────────────────────────────────────────────────────────
-
-
-def _slice_neuron_section(section_img: np.ndarray, cards_per_row: int = 10) -> list[np.ndarray]:
-    """
-    Slice a Neuron deck section into individual card crops.
-
-    Detects card rows by row variance, then divides each row into
-    cards_per_row equal columns. Returns one BGR crop per card slot.
-    """
-    h, w = section_img.shape[:2]
-    gray = cv2.cvtColor(section_img, cv2.COLOR_BGR2GRAY).astype(np.float32)
-    row_regions = _card_bands(gray.var(axis=1), 0, min_height=max(5, int(h * 0.05)))
-
-    crops: list[np.ndarray] = []
-    card_w = w // cards_per_row
-    for y0, y1 in row_regions:
-        row_crop = section_img[y0 : y1 + 1, :]
-        for i in range(cards_per_row):
-            x0 = i * card_w
-            x1 = x0 + card_w if i < cards_per_row - 1 else w
-            crops.append(row_crop[:, x0:x1])
-
-    return crops
+def _slice_neuron_section(section_img: np.ndarray, cards_per_row: int = neuron.CARDS_PER_ROW) -> list[np.ndarray]:
+    """The card slot crops of a Neuron deck section (neuron.slice_section without the rectangles)."""
+    return [s["crop"] for s in neuron.slice_section(section_img, cards_per_row)]
 
 
 # ── detection ─────────────────────────────────────────────────────────────────
@@ -386,12 +292,16 @@ def _classify_neuron(sections: list[NeuronSection], tag: str,
     log.info(f"[{tag}] Neuron export detected — processing {len(sections)} section(s) via grid slicing")
     cards: list[CardDict] = []
     for sec in sections:
-        all_crops = _slice_neuron_section(sec["img"])
+        all_slots = neuron.slice_section(sec["img"])
         # Skip blank/empty slots: low pixel variance = no card art (background tile)
-        card_crops = [c for c in all_crops if cv2.cvtColor(c, cv2.COLOR_BGR2GRAY).astype(np.float32).var() > 500]
-        log.info(f"[{tag}] section '{sec['section']}': {len(all_crops)} crops sliced, {len(card_crops)} non-blank")
-        classified = detector.classify_crops(card_crops, min_conf=15.0)
-        cards.extend(_card_to_dict(c, section=sec["section"], min_conf=min_conf) for c in classified)
+        slots = [s for s in all_slots if cv2.cvtColor(s["crop"], cv2.COLOR_BGR2GRAY).astype(np.float32).var() > 500]
+        log.info(f"[{tag}] section '{sec['section']}': {len(all_slots)} crops sliced, {len(slots)} non-blank")
+        classified = detector.classify_crops([s["crop"] for s in slots], min_conf=15.0)
+        for pos, c in enumerate(classified):
+            # classify_crops drops low-confidence crops; "index" says which slot a match is.
+            slot = slots[c.get("index", pos)]
+            cards.append(_card_to_dict(c, section=sec["section"], min_conf=min_conf,
+                                       corners=neuron.to_original(slot["rect"], sec)))
     return cards
 
 
@@ -411,7 +321,7 @@ def _detect_bgr(bgr: np.ndarray, tag: str, neuron: bool = True,
 
 
 def _sorted_cards(seen: dict[str, detector.Card], min_conf: float | None = None) -> list[CardDict]:
-    return sorted([_card_to_dict(c, min_conf=min_conf) for c in seen.values()], key=lambda c: -c["conf"])
+    return sorted([_card_to_dict(c, min_conf=min_conf, corners=[]) for c in seen.values()], key=lambda c: -c["conf"])
 
 
 def _scan_video(path: str, frame_step: int,
