@@ -117,17 +117,17 @@ def flat_rows(n: int, w: int, value: int) -> np.ndarray:
 
 def neuron_export(w: int = 500) -> np.ndarray:
     """
-    1000 px tall: dark header (rows 0-99), then four card-art bands.
-    Bands 1 and 2 are 10 px apart (one section, two rows), then 90 and 100 px
-    gaps split off the extra and side sections.
+    1000 px tall: dark header (rows 0-99), then four rows of card art, each one card tall
+    (101 px for 50 px wide cards, about a card's aspect). Main rows 1 and 2 are 9 px apart
+    (one section, two rows), then 289 and 99 px gaps split off the extra and side sections.
     """
     rng = np.random.default_rng(RNG_SEED)
     parts = [
         flat_rows(100, w, 20),          # header + top margin
-        noise_rows(rng, 201, w),        # main row 1: 100-300
+        noise_rows(rng, 101, w),        # main row 1: 100-200
         flat_rows(9, w, 60),
-        noise_rows(rng, 201, w),        # main row 2: 310-510
-        flat_rows(89, w, 60),
+        noise_rows(rng, 101, w),        # main row 2: 210-310
+        flat_rows(289, w, 60),
         noise_rows(rng, 101, w),        # extra: 600-700
         flat_rows(99, w, 60),
         noise_rows(rng, 101, w),        # side: 800-900
@@ -152,7 +152,7 @@ def test_neuron_export_splits_into_main_extra_side() -> None:
     assert [s["section"] for s in sections] == ["main", "extra", "side"]
     # card width 50 px -> upscaled x3 to reach ~150 px per card
     main, extra, side = (s["img"] for s in sections)
-    assert main.shape == ((510 - 100 + 1) * 3, 1500, 3)
+    assert main.shape == ((310 - 100 + 1) * 3, 1500, 3)
     assert extra.shape == ((700 - 600 + 1) * 3, 1500, 3)
     assert side.shape == ((900 - 800 + 1) * 3, 1500, 3)
 
@@ -402,7 +402,7 @@ def test_async_job_grid_slices_neuron_exports(client: TestClient, jobs: QueueExe
         ys = [p[1] for p in c["corners"]]
         assert 0 <= min(xs) < max(xs) <= 500 and max(xs) - min(xs) == pytest.approx(50, abs=0.5)
         tops.setdefault(c["section"], set()).add(round(min(ys)))
-    assert tops == {"main": {100, 310}, "extra": {600}, "side": {800}}
+    assert tops == {"main": {100, 210}, "extra": {600}, "side": {800}}
 
 
 def test_async_job_corners_follow_the_slot_when_low_confidence_crops_are_dropped(
