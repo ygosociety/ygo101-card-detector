@@ -74,7 +74,7 @@ def test_sections_keep_the_crop_origin_and_an_integer_scale() -> None:
     img, _ = _export()
     sections = neuron.detect_sections(img)
     assert sections is not None
-    assert [s["section"] for s in sections] == ["main", "extra", "side"]
+    assert [s["band"] for s in sections] == [0, 1, 2]
     for s in sections:
         assert s["scale"] >= 2
         # The upscaled image is exactly scale x the original rows it came from.
@@ -84,7 +84,7 @@ def test_sections_keep_the_crop_origin_and_an_integer_scale() -> None:
 
 
 def test_to_original_undoes_the_crop_and_upscale() -> None:
-    section: neuron.NeuronSection = {"section": "extra", "img": np.zeros((1, 1, 3), np.uint8), "y0": 300, "scale": 4}
+    section: neuron.NeuronSection = {"band": 1, "img": np.zeros((1, 1, 3), np.uint8), "y0": 300, "scale": 4}
     assert neuron.to_original((40, 8, 80, 208), section) == [(10.0, 302.0), (20.0, 302.0), (20.0, 352.0), (10.0, 352.0)]
 
 
@@ -222,7 +222,7 @@ def test_md_export_one_to_three_blocks(sections: list[int]) -> None:
     img, truth = _md_export(sections)
     found = neuron.detect_sections(img)
     assert found is not None
-    assert [s["section"] for s in found] == neuron.SECTIONS[: len(sections)]
+    assert [s["band"] for s in found] == list(range(len(sections)))
     assert [len(neuron.slice_section(s["img"])) for s in found] == sections
     _assert_one_whole_crop_per_card(img, truth)
 

@@ -6,8 +6,8 @@ The card rows of a deck export are small, so each block of rows (a band) is crop
 upscaled before it is sliced into cards (one whole-card crop each). That is only about resolution: every slot also
 carries its corners in the ORIGINAL image's pixels, so clients can place the cards themselves.
 
-The band labels ("main" | "extra" | "side", top to bottom) are kept for older clients; the
-detector's contract is cards + positions, and what a block of rows means is the client's call.
+The detector's contract is cards + positions: what a block of rows means (Main / Extra / Side)
+is the client's call, so the bands are only numbered, top to bottom.
 No FastAPI here, so the geometry is testable on its own.
 """
 
@@ -18,7 +18,6 @@ from typing import TypedDict
 import cv2
 import numpy as np
 
-SECTIONS = ["main", "extra", "side"]
 CARDS_PER_ROW = 10  # Neuron uses 10 cards per row
 TARGET_CARD_W = 150  # px: the card width the classifier should see after upscaling
 CARD_ASPECT = 1.46  # card height / width
@@ -31,7 +30,7 @@ Corners = list[tuple[float, float]]
 Rect = tuple[int, int, int, int]  # x0, y0, x1, y1 (x1, y1 exclusive)
 
 class NeuronSection(TypedDict):
-    section: str      # 'main' | 'extra' | 'side'
+    band: int         # 0-based, top to bottom (at most 3)
     img: np.ndarray   # the section's rows, cropped and upscaled (BGR)
     y0: int           # first row of the crop in the original image
     scale: int        # upscale factor: original px = crop px / scale (both axes)
@@ -176,7 +175,7 @@ def detect_sections(bgr: np.ndarray) -> list[NeuronSection] | None:
         crop   = bgr[y0 : y1 + 1, :]
         scaled = cv2.resize(crop, (w * scale, (y1 - y0 + 1) * scale),
                             interpolation=cv2.INTER_LANCZOS4)
-        sections.append({"section": SECTIONS[i], "img": scaled, "y0": y0, "scale": scale})
+        sections.append({"band": i, "img": scaled, "y0": y0, "scale": scale})
 
     return sections
 

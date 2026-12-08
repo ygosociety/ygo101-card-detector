@@ -174,7 +174,6 @@ class CardResult(BaseModel):
     conf: float = Field(description="Confidence, 0-100")
     resolved: bool = Field(default=False, description="card_id is a catalogue card and conf >= min_conf")
     top_k: list[Prediction]
-    section: str | None = None  # 'main' | 'extra' | 'side' for Neuron exports (deprecated: use corners)
     corners: list[tuple[float, float]] | None = Field(
         default=None,
         description="The card's 4 corners (x, y) in the uploaded image's pixels; images only, not videos")
@@ -210,7 +209,6 @@ class CardDict(TypedDict):  # a card as returned to clients (the JSON form of Ca
     conf: float
     resolved: bool
     top_k: list[dict[str, str | float]]
-    section: str | None
     corners: NotRequired[list[tuple[float, float]]]
 
 
@@ -243,8 +241,7 @@ def _min_conf(min_conf: float | None) -> float:
     return detector.MIN_RESOLVE_CONF if min_conf is None else min_conf
 
 
-def _card_to_dict(card: detector.CardMatch, section: str | None = None,
-                  min_conf: float | None = None,
+def _card_to_dict(card: detector.CardMatch, min_conf: float | None = None,
                   corners: list[tuple[float, float]] | None = None) -> CardDict:
     """
     A card as clients get it. corners (original-image pixels) default to the card's own
@@ -259,7 +256,6 @@ def _card_to_dict(card: detector.CardMatch, section: str | None = None,
         "conf": round(card["conf"], 2),
         "resolved": detector.is_resolved(card_id, card["conf"], _min_conf(min_conf), card.get("box_px")),
         "top_k": [{"name": p["name"], "conf": round(p["conf"], 2)} for p in card["top_k"]],
-        "section": section,
     }
     if pts:
         out["corners"] = [(round(float(x), 1), round(float(y), 1)) for x, y in pts]
@@ -295,12 +291,12 @@ def _classify_neuron(sections: list[NeuronSection], tag: str,
         all_slots = neuron.slice_section(sec["img"])
         # Skip blank/empty slots: low pixel variance = no card art (background tile)
         slots = [s for s in all_slots if cv2.cvtColor(s["crop"], cv2.COLOR_BGR2GRAY).astype(np.float32).var() > 500]
-        log.info(f"[{tag}] section '{sec['section']}': {len(all_slots)} crops sliced, {len(slots)} non-blank")
+        log.info(f"[{tag}] band {sec['band']}: {len(all_slots)} crops sliced, {len(slots)} non-blank")
         classified = detector.classify_crops([s["crop"] for s in slots], min_conf=15.0)
         for pos, c in enumerate(classified):
             # classify_crops drops low-confidence crops; "index" says which slot a match is.
             slot = slots[c.get("index", pos)]
-            cards.append(_card_to_dict(c, section=sec["section"], min_conf=min_conf,
+            cards.append(_card_to_dict(c, min_conf=min_conf,
                                        corners=neuron.to_original(slot["rect"], sec)))
     return cards
 

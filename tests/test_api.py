@@ -149,7 +149,7 @@ def png(img: np.ndarray) -> bytes:
 def test_neuron_export_splits_into_main_extra_side() -> None:
     sections = api._detect_neuron_sections(neuron_export())
     assert sections is not None
-    assert [s["section"] for s in sections] == ["main", "extra", "side"]
+    assert [s["band"] for s in sections] == [0, 1, 2]
     # card width 50 px -> upscaled x3 to reach ~150 px per card
     main, extra, side = (s["img"] for s in sections)
     assert main.shape == ((310 - 100 + 1) * 3, 1500, 3)
@@ -169,7 +169,7 @@ def test_up_to_three_bands_are_each_a_section() -> None:
     ])
     sections = api._detect_neuron_sections(img)
     assert sections is not None
-    assert [s["section"] for s in sections] == ["main", "extra"]
+    assert [s["band"] for s in sections] == [0, 1]
 
 
 def test_bright_header_is_not_a_neuron_export() -> None:
@@ -226,7 +226,7 @@ def test_slice_blank_section_has_no_crops() -> None:
 # ── response building ─────────────────────────────────────────────────────────
 
 def test_card_to_dict_rounds_and_drops_internal_fields() -> None:
-    out = api._card_to_dict(fake_card("Dark Magician", 87.6543, 46986414), section="main")
+    out = api._card_to_dict(fake_card("Dark Magician", 87.6543, 46986414))
     assert out == {
         "name": "Dark Magician",
         "card_id": 46986414,
@@ -234,14 +234,13 @@ def test_card_to_dict_rounds_and_drops_internal_fields() -> None:
         "conf": 87.65,
         "resolved": True,
         "top_k": [{"name": "Dark Magician", "conf": 87.65}, {"name": "Other", "conf": 1.23}],
-        "section": "main",
     }
     json.dumps(out)  # no numpy arrays left
 
 
-def test_card_to_dict_without_card_id_or_section() -> None:
+def test_card_to_dict_without_card_id_or_corners() -> None:
     out = api._card_to_dict(fake_card("Kuriboh", 50.0))
-    assert out["card_id"] is None and out["section"] is None
+    assert out["card_id"] is None and "section" not in out
     assert "corners" not in out
 
 
@@ -299,7 +298,6 @@ def test_detect_returns_cards(client: TestClient, recorded: list[tuple[str, str,
             "conf": 91.24,
             "resolved": True,
             "top_k": [{"name": "Blue-Eyes White Dragon", "conf": 91.24}, {"name": "Other", "conf": 1.23}],
-            "section": None,
             "corners": None,
         }],
     }
@@ -393,16 +391,16 @@ def test_async_job_grid_slices_neuron_exports(client: TestClient, jobs: QueueExe
     job = client.get(f"/jobs/{r.json()['job_id']}").json()
     assert job["status"] == "done"
     assert len(calls) == 3 and all(n > 0 for n in calls)
-    assert {c["section"] for c in job["cards"]} == {"main", "extra", "side"}
+    assert all("section" not in c for c in job["cards"])  # no deck logic: positions only
     assert len(job["cards"]) == sum(calls)
     # Every card carries its slot's corners in the uploaded image (500 x 1000), not the upscaled band.
-    tops = {}
+    tops: dict[int, int] = {}
     for c in job["cards"]:
         xs = [p[0] for p in c["corners"]]
         ys = [p[1] for p in c["corners"]]
         assert 0 <= min(xs) < max(xs) <= 500 and max(xs) - min(xs) == pytest.approx(50, abs=0.5)
-        tops.setdefault(c["section"], set()).add(round(min(ys)))
-    assert tops == {"main": {100, 210}, "extra": {600}, "side": {800}}
+        tops[round(min(ys))] = tops.get(round(min(ys)), 0) + 1
+    assert tops == {100: 10, 210: 10, 600: 10, 800: 10}
 
 
 def test_async_job_corners_follow_the_slot_when_low_confidence_crops_are_dropped(
@@ -414,7 +412,7 @@ def test_async_job_corners_follow_the_slot_when_low_confidence_crops_are_dropped
     monkeypatch.setattr(detector, "classify_crops", classify)
     r = client.post("/detect/async", files={"file": ("n.png", png(neuron_export()), "image/png")})
     jobs.run_all()
-    main = [c for c in client.get(f"/jobs/{r.json()['job_id']}").json()["cards"] if c["section"] == "main"]
+    main = [c for c in client.get(f"/jobs/{r.json()['job_id']}").json()["cards"] if c["corners"][0][1] < 600]
     # Main slots 2, 5, 8 (row 1) and 11, 14, 17 (row 2): columns 2, 5, 8 then 1, 4, 7.
     assert [round(min(p[0] for p in c["corners"])) for c in main] == [100, 250, 400, 50, 200, 350]
 
