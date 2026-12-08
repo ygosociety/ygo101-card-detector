@@ -6,18 +6,30 @@
 import { CardDetector } from "./detector.ts";
 import { toRgb } from "./image.ts";
 import { IMGSZ, IdMap, pyRound } from "./postprocess.ts";
-import { fetchAll } from "./files.ts";
+import { fetchAll, forgetVerified } from "./files.ts";
 import { PROTOCOL_VERSION, type Backend, type FromWorker, type ToWorker } from "./protocol.ts";
 import { timedWarmup, warmVit } from "./warmup.ts";
 
 type Stage = Extract<FromWorker, { type: "error" }>["stage"];
 let detector: CardDetector | null = null;
 
+type Files = Record<"yolo" | "vit" | "labels" | "idMap", ArrayBuffer>;
 const post = (m: FromWorker) => (self as unknown as Worker).postMessage(m);
 
 async function init(msg: Extract<ToWorker, { type: "init" }>) {
   if (msg.v !== PROTOCOL_VERSION) throw Object.assign(new Error(`protocol ${msg.v}`), { stage: "init" });
-  const files = (await fetchAll(msg.baseUrl, msg.manifest, post, ["yolo", "vit", "labels", "idMap"])) as Record<"yolo" | "vit" | "labels" | "idMap", ArrayBuffer>;
+  const files = (await fetchAll(msg.baseUrl, msg.manifest, post, ["yolo", "vit", "labels", "idMap"])) as Files;
+  // A file that passed its check but does not load (or parse) may be a cached body changed after its
+  // "verified" marker was written: drop the markers so the next init hashes the files again.
+  try {
+    await start(msg, files);
+  } catch (e) {
+    await forgetVerified(msg.baseUrl, msg.manifest);
+    throw e;
+  }
+}
+
+async function start(msg: Extract<ToWorker, { type: "init" }>, files: Files) {
   // ORT is loaded at runtime from the same versioned folder, so the page never bundles it.
   const ort = (await import(/* @vite-ignore */ `${msg.ortWasmBase}ort.webgpu.bundle.min.mjs`)) as typeof import("onnxruntime-web");
   ort.env.wasm.wasmPaths = msg.ortWasmBase;

@@ -16,3 +16,14 @@ Required files (all of them, or the worker fails at session start):
 
 Check before switching anything on: in a browser on the site's origin, start the worker with `init` and expect `ready`.
 A missing file shows up as "no available backend found ... Failed to fetch dynamically imported module".
+
+## Fixing the worker of a published version
+
+The CDN serves the folder as immutable for a year, so a fixed worker never replaces
+`card-detector-hybrid.worker.js` in place: browsers that cached it would keep the old one.
+Build it (`npm run build`), upload it to the SAME folder under a new name
+(`card-detector-hybrid.r<N>.worker.js`), add its line to `SHA256SUMS`, and point the site at
+the new name. `manifest.json` does not list the worker and stays as it is: its `version` names
+the Cache Storage `card-detector-<version>`, so the model files people already have are kept.
+- r2 (item 57): cached files are not written again, a cached file is hashed only when its
+  "verified" marker is missing, a changed or wrong-size cached file is downloaded again.

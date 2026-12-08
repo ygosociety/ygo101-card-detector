@@ -3,7 +3,7 @@
 // card, the 8-bit ViT runs only on ambiguous cards (needsVit). Same postMessage protocol as worker.ts;
 // the manifest must also list hashBin + hashMeta. Built on its own (card-detector-hybrid.worker.js).
 import { loadIndex, type HashIndex } from "./arthash.ts";
-import { fetchAll } from "./files.ts";
+import { fetchAll, forgetVerified } from "./files.ts";
 import { detectHybrid, type Vit } from "./hybrid.ts";
 import { toRgb } from "./image.ts";
 import { IMGSZ, IdMap, pyRound } from "./postprocess.ts";
@@ -14,12 +14,24 @@ type Stage = Extract<FromWorker, { type: "error" }>["stage"];
 type Ort = typeof import("onnxruntime-web");
 let state: { ort: Ort; yolo: import("onnxruntime-web").InferenceSession; idx: HashIndex; vit: Vit } | null = null;
 
+type Files = Record<"yolo" | "vit" | "labels" | "idMap" | "hashBin" | "hashMeta", ArrayBuffer>;
 const post = (m: FromWorker) => (self as unknown as Worker).postMessage(m);
 
 async function init(msg: Extract<ToWorker, { type: "init" }>) {
   if (msg.v !== PROTOCOL_VERSION) throw Object.assign(new Error(`protocol ${msg.v}`), { stage: "init" });
   if (!msg.manifest.files.hashBin || !msg.manifest.files.hashMeta) throw Object.assign(new Error("manifest has no art-hash index"), { stage: "init" });
-  const files = (await fetchAll(msg.baseUrl, msg.manifest, post)) as Record<"yolo" | "vit" | "labels" | "idMap" | "hashBin" | "hashMeta", ArrayBuffer>;
+  const files = (await fetchAll(msg.baseUrl, msg.manifest, post)) as Files;
+  // A file that passed its check but does not load (or parse) may be a cached body changed after its
+  // "verified" marker was written: drop the markers so the next init hashes the files again.
+  try {
+    await start(msg, files);
+  } catch (e) {
+    await forgetVerified(msg.baseUrl, msg.manifest);
+    throw e;
+  }
+}
+
+async function start(msg: Extract<ToWorker, { type: "init" }>, files: Files) {
   const ort = (await import(/* @vite-ignore */ `${msg.ortWasmBase}ort.webgpu.bundle.min.mjs`)) as Ort;
   ort.env.wasm.wasmPaths = msg.ortWasmBase;
   ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
