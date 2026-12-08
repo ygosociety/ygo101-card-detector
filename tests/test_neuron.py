@@ -6,6 +6,10 @@ so every card slot must map back to where that card is in the ORIGINAL image.
 
 from __future__ import annotations
 
+import os
+from pathlib import Path
+
+import cv2
 import numpy as np
 import pytest
 
@@ -127,24 +131,164 @@ def test_slots_stay_within_the_original_image() -> None:
         assert right == pytest.approx(w)
 
 
-def test_a_card_split_into_art_and_text_box_bands_is_one_whole_card_cell() -> None:
+# ── Master Duel style exports: whole cards, every row ─────────────────────────
+
+NAVY = (60, 30, 10)  # BGR background of an empty grid slot
+
+
+def _md_card(rng: np.random.Generator, cw: int, ch: int) -> np.ndarray:
     """
-    Master Duel exports: a card's plain name bar and text box have low variance, so its art
-    and its text box come out as two bands. Both crops are kept (as before) but share one cell,
-    and the next row of cards is still its own row.
+    One Master Duel grid cell: a textured frame around the card, a solid card frame, a flat
+    name bar, noisy art, and a flat text box. The flat parts have low variance across a whole
+    image row, which is what used to split a card into an art and a text band.
+    """
+    cell = rng.integers(60, 140, size=(ch, cw, 3), dtype=np.uint8)  # textured slot frame
+    frames = [(40, 120, 200), (120, 160, 40), (150, 40, 160)]       # monster / spell / trap
+    cell[3 : ch - 3, 3 : cw - 3] = frames[int(rng.integers(len(frames)))]  # card frame
+    cell[6 : 6 + ch // 12, 6 : cw - 6] = (150, 170, 180)            # name bar
+    art = slice(8 + ch // 12, int(ch * 0.68)), slice(8, cw - 8)
+    cell[art] = rng.integers(0, 256, size=(art[0].stop - art[0].start, cw - 16, 3), dtype=np.uint8)
+    cell[int(ch * 0.7) : ch - 7, 6 : cw - 6] = (200, 225, 235)      # text box
+    return cell
+
+
+def _md_header_bar(rng: np.random.Generator, w: int, n: int = 40) -> np.ndarray:
+    """A section header: bright border lines around a dark left-to-right gradient, with text."""
+    bar = np.zeros((n, w, 3), np.uint8)
+    bar[:] = np.linspace(10, 60, w, dtype=np.uint8)[None, :, None]
+    bar[n // 3 : 2 * n // 3, 10 : w // 4] = rng.integers(0, 256, size=(2 * n // 3 - n // 3, w // 4 - 10, 3))
+    bar[:3] = bar[-3:] = 230
+    return bar
+
+
+def _md_export(sections: list[int], w: int = 1000) -> tuple[np.ndarray, list[tuple[int, int, int, int]]]:
+    """
+    A Master Duel deck export with the given card count per section (10 per row, the last row
+    partly empty). Returns the image and every card's rectangle (x0, y0, x1, y1 exclusive).
     """
     rng = np.random.default_rng(RNG_SEED)
-    w, cw = 400, 40  # card 40 x 58 px in the section image
-    noise = lambda n: rng.integers(0, 256, size=(n, w, 3), dtype=np.uint8)  # noqa: E731
-    rows = []
-    for _ in range(2):  # name bar 8, art 30, gap 2, text box 12, name bar... then a 6 px row gap
-        rows += [_flat(8, w, 60), noise(30), _flat(2, w, 60), noise(12), _flat(6 + 8, w, 60)]
-    section_img = np.concatenate(rows, axis=0)
-    slots = neuron.slice_section(section_img)
-    assert len(slots) == 40  # 2 bands x 2 rows x 10 columns
-    cells = sorted({s["rect"][1:4:2] for s in slots})
-    assert len(cells) == 2, cells  # one cell per row of cards
-    (t0, b0), (t1, b1) = cells
-    assert b0 - t0 == pytest.approx(neuron.CARD_ASPECT * cw, abs=1)
-    assert t0 <= 8 and b0 >= 52 and t1 <= 8 + 52 + 14 and b1 >= 66 + 52 - 8
-    assert (t0 + b0) / 2 < (t1 + b1) / 2
+    cw = w // neuron.CARDS_PER_ROW
+    ch = round(neuron.ROW_PITCH * cw)
+    parts = [_flat(60, w, 20)]
+    y = 60
+    cards: list[tuple[int, int, int, int]] = []
+    for count in sections:
+        bar = _md_header_bar(rng, w)
+        parts.append(bar)
+        y += bar.shape[0]
+        for row in range(-(-count // neuron.CARDS_PER_ROW)):
+            line = np.empty((ch, w, 3), np.uint8)
+            line[:] = NAVY
+            for col in range(min(neuron.CARDS_PER_ROW, count - row * neuron.CARDS_PER_ROW)):
+                line[:, col * cw : (col + 1) * cw] = _md_card(rng, cw, ch)
+                cards.append((col * cw, y, (col + 1) * cw, y + ch))
+            parts.append(line)
+            y += ch
+    parts.append(np.full((80, w, 3), NAVY, np.uint8))
+    return np.concatenate(parts, axis=0), cards
+
+
+def _found_cards(img: np.ndarray) -> list[tuple[float, float, float, float]]:
+    sections = neuron.detect_sections(img)
+    assert sections is not None
+    out = []
+    for sec in sections:
+        for slot in neuron.slice_section(sec["img"]):
+            xs, ys = zip(*neuron.to_original(slot["rect"], sec))
+            out.append((min(xs), min(ys), max(xs), max(ys)))
+    return out
+
+
+def _assert_one_whole_crop_per_card(img: np.ndarray, truth: list[tuple[int, int, int, int]]) -> None:
+    found = _found_cards(img)
+    assert len(found) == len(truth)
+    for got, want in zip(sorted(found, key=lambda r: (r[1], r[0])), sorted(truth, key=lambda r: (r[1], r[0]))):
+        assert got == pytest.approx(want, abs=2), (got, want)
+
+
+@pytest.mark.parametrize("sections", [
+    [41, 15, 15],   # a lone last Main row (as in a real export)
+    [40, 15, 15],   # full rows, half-full Extra/Side rows
+    [31, 8, 3],     # rows of different counts, a lone card row
+    [60, 11, 1],    # six Main rows, a lone Extra card, a lone Side card
+])
+def test_md_export_every_card_is_one_whole_crop(sections: list[int]) -> None:
+    img, truth = _md_export(sections)
+    _assert_one_whole_crop_per_card(img, truth)
+
+
+@pytest.mark.parametrize("sections", [[40], [40, 15], [41, 15, 15]])
+def test_md_export_one_to_three_blocks(sections: list[int]) -> None:
+    img, truth = _md_export(sections)
+    found = neuron.detect_sections(img)
+    assert found is not None
+    assert [s["section"] for s in found] == neuron.SECTIONS[: len(sections)]
+    assert [len(neuron.slice_section(s["img"])) for s in found] == sections
+    _assert_one_whole_crop_per_card(img, truth)
+
+
+def test_card_cells_lone_last_row_and_empty_slots() -> None:
+    """card_cells on its own: a 3-card row under a full one, empty slots give no cell."""
+    rng = np.random.default_rng(RNG_SEED)
+    w, cw = 500, 50
+    ch = round(neuron.ROW_PITCH * cw)
+    grid = np.empty((2 * ch + 20, w, 3), np.uint8)
+    grid[:] = NAVY
+    for col in range(10):
+        grid[10 : 10 + ch, col * cw : (col + 1) * cw] = _md_card(rng, cw, ch)
+    for col in range(3):
+        grid[10 + ch : 10 + 2 * ch, col * cw : (col + 1) * cw] = _md_card(rng, cw, ch)
+    cells = neuron.card_cells(grid)
+    assert cells == [(c * cw, 10, (c + 1) * cw, 10 + ch) for c in range(10)] + \
+                    [(c * cw, 10 + ch, (c + 1) * cw, 10 + 2 * ch) for c in range(3)]
+
+
+def test_column_runs_bridge_a_dark_dip_but_not_a_separator() -> None:
+    std = np.zeros(200)
+    std[10:60] = std[63:110] = std[120:180] = 30.0
+    separator = np.zeros(200, bool)
+    assert neuron.column_runs(std, separator, 0, 20, 5) == [(10, 109), (120, 179)]
+    separator[61] = True  # a uniform line across the image: two cards, not one
+    assert neuron.column_runs(std, separator, 0, 20, 5) == [(10, 59), (63, 109), (120, 179)]
+    # a run must end at or after start_row; one starting above it is kept whole
+    assert neuron.column_runs(std, separator, 100, 20, 5) == [(63, 109), (120, 179)]
+
+
+# ── real Master Duel screenshots (local only, never in this repo) ─────────────
+
+# The screenshots are not published. Put them in bench/regression-local/ (gitignored) or point
+# YGO_REGRESSION_DIR at a folder holding them; without them these tests are skipped.
+REGRESSION = Path(os.environ.get("YGO_REGRESSION_DIR") or Path(__file__).resolve().parent.parent / "bench" / "regression-local")
+# Cards per grid row, top to bottom (Main, Extra, Side), read off the screenshots.
+ROWS = {
+    "md-de-41-15-15.jpg": [10, 10, 10, 10, 1, 10, 5, 10, 5],
+    "md-en-40-15-15.jpg": [10, 10, 10, 10, 10, 5, 10, 5],
+}
+
+
+@pytest.mark.parametrize("name", sorted(ROWS))
+def test_master_duel_screenshot_one_crop_per_card_no_row_missed(name: str) -> None:
+    if not (REGRESSION / name).is_file():
+        pytest.skip(f"local screenshot {name} not present (not published)")
+    img = cv2.imread(str(REGRESSION / name))
+    assert img is not None
+    found = _found_cards(img)
+    assert len(found) == sum(ROWS[name])
+    h, w = img.shape[:2]
+    cw = w / neuron.CARDS_PER_ROW
+    # Group by row: every grid row is there with its card count, left-aligned columns.
+    rows: list[list[tuple[float, float, float, float]]] = []
+    for r in sorted(found, key=lambda r: (r[1], r[0])):
+        if rows and abs(r[1] - rows[-1][0][1]) < cw / 2:
+            rows[-1].append(r)
+        else:
+            rows.append([r])
+    assert [len(r) for r in rows] == ROWS[name]
+    for row in rows:
+        assert [round(r[0] / cw) for r in sorted(row)] == list(range(len(row)))
+        for x0, y0, x1, y1 in row:
+            # one whole card each: about one grid row tall (not an art or text band)
+            assert y1 - y0 == pytest.approx(neuron.ROW_PITCH * cw, rel=0.06)
+    # rows do not overlap
+    for a, b in zip(rows, rows[1:]):
+        assert max(r[3] for r in a) <= min(r[1] for r in b) + 1

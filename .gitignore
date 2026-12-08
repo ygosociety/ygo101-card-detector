@@ -18,3 +18,6 @@ output.png
 # Tool caches
 .mypy_cache/
 .pytest_cache/
+
+# Private regression screenshots (never published)
+bench/regression-local/

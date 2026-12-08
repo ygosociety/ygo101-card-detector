@@ -3,7 +3,7 @@
 Neuron / Master Duel deck exports: image preprocessing for the grid slicer.
 
 The card rows of a deck export are small, so each block of rows (a band) is cropped and
-upscaled before it is sliced into card slots. That is only about resolution: every slot also
+upscaled before it is sliced into cards (one whole-card crop each). That is only about resolution: every slot also
 carries its corners in the ORIGINAL image's pixels, so clients can place the cards themselves.
 
 The band labels ("main" | "extra" | "side", top to bottom) are kept for older clients; the
@@ -19,17 +19,16 @@ import cv2
 import numpy as np
 
 SECTIONS = ["main", "extra", "side"]
-HIGH_VAR = 600  # row pixel variance above this = card art, below = flat background
 CARDS_PER_ROW = 10  # Neuron uses 10 cards per row
 TARGET_CARD_W = 150  # px: the card width the classifier should see after upscaling
 CARD_ASPECT = 1.46  # card height / width
-# Bands of one card row stay within this many card heights (a row whose art and text box
-# split into two bands is still one row; two rows of cards are never one).
-ROW_MAX_CARDS_TALL = 1.25
+ROW_PITCH = 1.42  # one grid row (card + its frame) / column width, measured on Master Duel exports
+STRIP_STD = 8.0  # a column strip row with a pixel std above this shows part of a card
+SEPARATOR_STD = 4.0  # a whole image row with a std under this is uniform: a line or background
+MAX_GAP = 0.1  # x ROW_PITCH: a shorter dip inside a column (dark art) is still the same card
 
-# Four (x, y) points, clockwise from the top-left.
 Corners = list[tuple[float, float]]
-
+Rect = tuple[int, int, int, int]  # x0, y0, x1, y1 (x1, y1 exclusive)
 
 class NeuronSection(TypedDict):
     section: str      # 'main' | 'extra' | 'side'
@@ -37,23 +36,18 @@ class NeuronSection(TypedDict):
     y0: int           # first row of the crop in the original image
     scale: int        # upscale factor: original px = crop px / scale (both axes)
 
-
 class Slot(TypedDict):
-    crop: np.ndarray  # BGR crop of one card slot (in the upscaled section image)
-    # The card's cell, x0, y0, x1, y1 in the section image (x1, y1 exclusive): its column of
-    # its row of cards, one card tall (CARD_ASPECT x the column width) around the row's bands.
-    # Low-variance parts of a card (a plain name bar or text box) are not in any band, and a
-    # card's art and text box can come out as two bands: both crops get the same whole-card cell.
-    rect: tuple[int, int, int, int]
+    crop: np.ndarray  # BGR crop of one whole card (in the upscaled section image)
+    rect: Rect
 
-
-def card_bands(row_vars: np.ndarray, start_row: int, min_height: int) -> list[tuple[int, int]]:
-    """(first, last) row of each run of high-variance rows at least min_height tall."""
+def card_bands(row_vars: np.ndarray, start_row: int, min_height: int,
+               threshold: float = STRIP_STD ** 2) -> list[tuple[int, int]]:
+    """(first, last) row of each run of rows with row_vars > threshold, at least min_height tall."""
     h = len(row_vars)
     bands: list[tuple[int, int]] = []
     in_band, start = False, 0
     for y in range(start_row, h):
-        is_card = bool(row_vars[y] > HIGH_VAR)
+        is_card = bool(row_vars[y] > threshold)
         if is_card and not in_band:
             in_band, start = True, y
         elif not is_card and in_band:
@@ -64,41 +58,98 @@ def card_bands(row_vars: np.ndarray, start_row: int, min_height: int) -> list[tu
         bands.append((start, h - 1))
     return bands
 
+def column_bounds(w: int, cards_per_row: int = CARDS_PER_ROW) -> list[tuple[int, int]]:
+    """(x0, x1) of each grid column: equal columns, the last one takes the remainder."""
+    cw = w // cards_per_row
+    return [(i * cw, (i + 1) * cw if i < cards_per_row - 1 else w) for i in range(cards_per_row)]
+
+def column_runs(strip_std: np.ndarray, separator: np.ndarray, start_row: int, min_height: int,
+                max_gap: int) -> list[tuple[int, int]]:
+    """
+    (first, last) row of each run of card rows in one column strip, at least min_height tall
+    and ending at or after start_row (a run that starts above it is kept whole, so a card is
+    never cut at start_row). A dip of at most max_gap rows is bridged unless it holds a
+    separator row (a uniform line across the whole image, e.g. a section header's border).
+    """
+    runs: list[list[int]] = []
+    for y0, y1 in card_bands(strip_std, 0, 1, threshold=STRIP_STD):
+        if runs and y0 - runs[-1][1] - 1 <= max_gap and not separator[runs[-1][1] + 1 : y0].any():
+            runs[-1][1] = y1
+        else:
+            runs.append([y0, y1])
+    return [(a, b) for a, b in runs if b - a + 1 >= min_height and b >= start_row]
+
+def card_cells(bgr: np.ndarray, cards_per_row: int = CARDS_PER_ROW, start_row: int = 0,
+               min_height: int = 0) -> list[Rect]:
+    """
+    The rectangle of every card in a grid export, row by row, left to right.
+
+    Each column of the grid is looked at on its own: a row of a column strip is part of a card
+    when its pixels vary (card art, frame, text box) and background when they are flat. So a
+    row holding one card is found like a full one, and a card's plain name bar or text box does
+    not split it. A column's run of card rows is round(height / row pitch) cards stacked on each
+    other; columns with no run (empty grid slots) give no cell.
+    """
+    h, w = bgr.shape[:2]
+    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    separator = gray.std(axis=1) < SEPARATOR_STD
+    pitch = ROW_PITCH * (w // cards_per_row)
+    min_h = max(min_height, int(pitch / 2))
+    cells: list[Rect] = []
+    for x0, x1 in column_bounds(w, cards_per_row):
+        strip_std = gray[:, x0:x1].std(axis=1)
+        for top, last in column_runs(strip_std, separator, start_row, min_h, int(MAX_GAP * pitch)):
+            n = max(1, round((last - top + 1) / pitch))
+            step = (last - top + 1) / n
+            for k in range(n):
+                y0 = top + round(k * step)
+                y1 = top + round((k + 1) * step) if k < n - 1 else last + 1
+                cells.append((x0, y0, x1, y1))
+    # Row by row: a cell joins the row of the first cell above it that starts within half a pitch.
+    cells.sort(key=lambda c: (c[1], c[0]))
+    rows: list[list[Rect]] = []
+    for c in cells:
+        if rows and c[1] - rows[-1][0][1] < pitch / 2:
+            rows[-1].append(c)
+        else:
+            rows.append([c])
+    return [c for row in rows for c in sorted(row)]
 
 def detect_sections(bgr: np.ndarray) -> list[NeuronSection] | None:
     """
     Detect if the image is a Neuron app deck export.
-    Returns one NeuronSection per deck zone,
-    or None if the image is not recognised as a Neuron export.
+    Returns one NeuronSection per block of card rows (up to 3; labelled main / extra / side top
+    to bottom for older clients), or None if the image is not recognised as a Neuron export.
 
     Detection logic:
       - Neuron exports have a dark navy header in the top ~8% of the image.
-      - Below the header, card-art rows have high pixel variance; section-label
-        rows (uniform background) have low variance.  We find 1–3 high-variance
-        bands (Main / Extra / Side deck grids) and crop + upscale each one so
-        the detector sees cards at a useful resolution.
+      - Below the header, the cards are found per grid column (card_cells). Cards whose rows
+        overlap form one block; past 3 blocks, the two largest gaps split them into 3. Each
+        block is cropped and upscaled so the classifier sees cards at a useful resolution.
     """
     h, w = bgr.shape[:2]
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
 
-    row_means = gray.mean(axis=1)   # shape (h,)
-    row_vars  = gray.var(axis=1)    # shape (h,)
-
     # ── 1. Dark header check ──────────────────────────────────────────────────
     header_rows = max(1, int(h * 0.08))
-    if row_means[:header_rows].mean() > 110:
+    if gray[:header_rows].mean() > 110:
         return None
 
-    # ── 2. Find high-variance (card art) regions after the header ─────────────
-    regions = card_bands(row_vars, int(h * 0.08), min_height=max(5, int(h * 0.04)))
-    if len(regions) == 0:
+    # ── 2. Every card after the header, then the blocks of rows they span ────
+    cells = card_cells(bgr, start_row=header_rows, min_height=max(5, int(h * 0.04)))
+    if not cells:
         return None
+    regions: list[tuple[int, int]] = []
+    for _, y0, _, y1 in sorted(cells, key=lambda c: c[1]):
+        if regions and y0 <= regions[-1][1] + 1:
+            regions[-1] = (regions[-1][0], max(regions[-1][1], y1 - 1))
+        else:
+            regions.append((y0, y1 - 1))
 
-    # ── 3. Merge card rows into deck sections (max 3: Main / Extra / Side) ────
-    # Each deck section may span multiple card rows separated by small gaps.
-    # Find the 2 largest inter-region gaps and use them as section boundaries.
+    # ── 3. Merge blocks into at most 3 sections ───────────────────────────────
+    # A section may span several blocks separated by small gaps (rows with a gap between
+    # them): the 2 largest gaps between blocks are the section boundaries.
     if len(regions) <= 3:
-        # Each region is already a complete section
         merged: list[list[tuple[int, int]]] = [[r] for r in regions]
     else:
         gaps = sorted(
@@ -129,48 +180,13 @@ def detect_sections(bgr: np.ndarray) -> list[NeuronSection] | None:
 
     return sections
 
-
 def slice_section(section_img: np.ndarray, cards_per_row: int = CARDS_PER_ROW) -> list[Slot]:
     """
-    Slice a Neuron deck section into card slots.
-
-    Detects card rows by row variance, then divides each row into
-    cards_per_row equal columns. Returns one slot (crop + its rectangle) per card slot.
+    Slice a Neuron deck section into cards: one slot (whole-card crop + its rectangle) per card
+    (card_cells), none for empty grid slots.
     """
-    h, w = section_img.shape[:2]
-    gray = cv2.cvtColor(section_img, cv2.COLOR_BGR2GRAY).astype(np.float32)
-    row_regions = card_bands(gray.var(axis=1), 0, min_height=max(5, int(h * 0.05)))
-
-    slots: list[Slot] = []
-    card_w = w // cards_per_row
-    card_h = CARD_ASPECT * card_w
-    for (y0, y1), (top, bottom) in zip(row_regions, _card_rows(row_regions, card_w)):
-        row_crop = section_img[y0 : y1 + 1, :]
-        mid = (top + bottom + 1) / 2
-        cell_top = max(0, round(mid - card_h / 2))
-        cell_bottom = min(h, max(bottom + 1, round(mid + card_h / 2)))
-        for i in range(cards_per_row):
-            x0 = i * card_w
-            x1 = x0 + card_w if i < cards_per_row - 1 else w
-            slots.append({"crop": row_crop[:, x0:x1], "rect": (x0, min(cell_top, top), x1, cell_bottom)})
-
-    return slots
-
-
-def _card_rows(bands: list[tuple[int, int]], card_w: int) -> list[tuple[int, int]]:
-    """
-    Per band, the (first, last) row of the row of cards it belongs to. Consecutive bands are
-    one row of cards while together they stay within ROW_MAX_CARDS_TALL card heights.
-    """
-    max_h = ROW_MAX_CARDS_TALL * CARD_ASPECT * card_w
-    groups: list[list[tuple[int, int]]] = []
-    for band in bands:
-        if groups and band[1] - groups[-1][0][0] + 1 <= max_h:
-            groups[-1].append(band)
-        else:
-            groups.append([band])
-    return [(g[0][0], g[-1][1]) for g in groups for _ in g]
-
+    return [{"crop": section_img[y0:y1, x0:x1], "rect": (x0, y0, x1, y1)}
+            for x0, y0, x1, y1 in card_cells(section_img, cards_per_row)]
 
 def to_original(rect: tuple[int, int, int, int], section: NeuronSection) -> Corners:
     """A rectangle in the upscaled section image → its corners in the original image's pixels."""
