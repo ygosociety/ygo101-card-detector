@@ -414,6 +414,12 @@ def test_openapi_documents_the_contract(client: TestClient) -> None:
     assert {"card_id", "image_id", "conf", "resolved"} <= set(props)
     params = {p["name"] for p in schema["paths"]["/detect"]["post"].get("parameters", [])}
     assert "min_conf" in params
+    assert "section" not in props  # deck sections are the client's call (from the corners)
+
+
+def test_api_version_matches_the_package(client: TestClient) -> None:
+    project = tomllib.loads((Path(__file__).resolve().parent.parent / "pyproject.toml").read_text())["project"]
+    assert client.get("/openapi.json").json()["info"]["version"] == project["version"]
 
 
 # ── video.py (and every local module) ships ───────────────────────────────────

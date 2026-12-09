@@ -155,7 +155,7 @@ def _capped_receive(receive: Receive, limit: int) -> Receive:
 
 # No CORS: browsers never call this service directly; ygo101-api proxies it
 # (and strips upstream CORS headers).
-app = FastAPI(title="ygo-card-detector", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="ygo-card-detector", version="1.3.0", lifespan=lifespan)
 app.add_middleware(InternalGuard)
 
 
