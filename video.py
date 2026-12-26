@@ -54,9 +54,17 @@ def download_youtube(url: str, out: str) -> None:
     """
     import yt_dlp
 
+    refusal: list[str] = []
+
+    def match_filter(info: Mapping[str, object]) -> str | None:
+        reason = too_long(info)
+        if reason:
+            refusal.append(reason)
+        return reason
+
     ydl_opts = {
         "socket_timeout": 30,
-        "match_filter": too_long,
+        "match_filter": match_filter,
         "format": YOUTUBE_FORMAT,
         "outtmpl": out,
         "quiet": True,
@@ -65,3 +73,6 @@ def download_youtube(url: str, out: str) -> None:
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         ydl.download([url])
+    # yt-dlp skips a refused video without raising; say why instead of a bare "no output".
+    if refusal:
+        raise RuntimeError(refusal[0])

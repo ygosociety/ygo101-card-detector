@@ -721,3 +721,26 @@ def test_retry_crop_clamps_the_shrink():
     corners = np.array([[40, 40], [40, 10], [10, 10], [10, 40]], dtype=np.float32)
     assert detector.retry_crop(image, corners, shrink=1.5).shape == (224, 224, 3)
     assert np.array_equal(detector.retry_crop(image, corners, shrink=1.5), detector.retry_crop(image, corners, shrink=0.4))
+
+
+def test_download_youtube_reports_the_filter_refusal(monkeypatch, tmp_path):
+    # yt-dlp does not raise when match_filter returns a string: it skips the video and download() returns.
+    import sys
+    import types
+
+    class FakeYDL:
+        def __init__(self, opts):
+            self.opts = opts
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def download(self, urls):
+            assert self.opts["match_filter"]({"duration": 7200}) == "Video too long"
+
+    monkeypatch.setitem(sys.modules, "yt_dlp", types.SimpleNamespace(YoutubeDL=FakeYDL))
+    with pytest.raises(RuntimeError, match="Video too long"):
+        video.download_youtube("https://youtu.be/x", str(tmp_path / "out.mp4"))
