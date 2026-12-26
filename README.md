@@ -149,8 +149,10 @@ curl http://localhost:8000/jobs/abc-123
 ### `GET /health`
 
 ```json
-{ "status": "ok", "classifier": "ygo101-index", "models_loaded": true, "id_map_entries": 13950 }
+{ "status": "ok", "classifier": "ygo101-index", "models_loaded": true, "id_map_entries": 13950, "art_index_entries": 14464 }
 ```
+
+`art_index_entries` is 0 when no [art index](#art-index-optional-much-faster) is in use.
 
 ## Environment
 
@@ -186,7 +188,8 @@ card therefore gets the classifier's answer, as without the index, unless it sho
 card.
 
 The index is the pair of files the browser detector uses, about 1.1 MB for 14,500 arts: `idx.bin`
-(hashes) and `idx.json` (ids and names). It holds no images. Copy it to `index/`, or build it from a
+(hashes) and `idx.json` (ids and names). It holds no images. Copy both to `index/` together with the
+release's `manifest.json` (its checksums prove that the two belong together), or build it from a
 folder of card images named `<image_id>.jpg`:
 
 ```bash
@@ -194,7 +197,7 @@ python web/tools/arthash.py index <cards_dir> <cards.json> <labels.json> index/i
 python web/tools/arthash.py names index/idx <labels.json> index/id_map.json
 ```
 
-The log says `[art-hash] N arts loaded` at start, and per image how many cards were named by their art.
+`/health` shows `art_index_entries`, the log says `[art-hash] N arts loaded` at start, and per image how many cards were named by their art.
 
 ## Custom card index (optional)
 

@@ -10,12 +10,15 @@ two cards share) gets None and goes to the ViT as before.
 
 Same hash and index files as the browser detector (web/src/arthash.ts, web/tools/arthash.py):
 <prefix>.bin holds 4 little-endian uint64 per art, <prefix>.json the parallel lists image_ids,
-card_ids, pendulum and names. web/tools/arthash.py builds both. Without them, or with
-YGO_FAST_SCAN=false, nothing is looked up and every card goes to the ViT.
+card_ids, pendulum and names. web/tools/arthash.py builds both. The two must belong together, or
+every name after the first difference is wrong: the .json carries the .bin's sha256, or (browser
+releases) manifest.json beside them lists both. Without usable files, or with YGO_FAST_SCAN=false,
+nothing is looked up and every card goes to the ViT.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -70,13 +73,18 @@ _DCT = np.cos(np.pi * (2 * _i + 1) * _k / 64) * np.where(_k == 0, np.sqrt(1 / 32
 class Hit(NamedTuple):
     label: str           # "Name-Words-<image_id>", as the classifier's labels
     score: float         # share of equal hash bits, 0-1
-    upside_down: bool    # the art matched with the box turned by 180 degrees
+    rotation: int | None  # the cv2.ROTATE_* code that turns the box's crop upright, None = as it is
 
 
 class ArtIndex(NamedTuple):
     hashes: tuple[np.ndarray, np.ndarray]   # (n, 4) uint64 per frame: normal, pendulum
-    cards: np.ndarray                       # card id per art, normal frames first
+    cards: np.ndarray                       # card id per art, normal frames first; negative = not in the id map
     labels: list[str]                       # classifier-style label per art, same order
+
+    @property
+    def entries(self) -> int:
+        """Arts that can name a card."""
+        return int((self.cards > 0).sum())
 
 
 def phash(gray: np.ndarray) -> np.ndarray:
@@ -129,6 +137,12 @@ def _region(gray: np.ndarray, corners: np.ndarray) -> tuple[np.ndarray, np.ndarr
     return part, ((corners - [x0, y0]) / shrink).astype(np.float32)
 
 
+def _sideways(corners: np.ndarray) -> bool:
+    """Whether the card lies on its side in the box: cards are portrait."""
+    _, tr, tl, bl = corners
+    return bool(np.linalg.norm(bl - tl) < np.linalg.norm(tr - tl))
+
+
 def _art_patches(gray: np.ndarray, corners: np.ndarray, frame: int, look: Look) -> np.ndarray:
     """
     (2 x shifts, 128, 128) patches of a box's art window, for both upright orientations.
@@ -139,8 +153,8 @@ def _art_patches(gray: np.ndarray, corners: np.ndarray, frame: int, look: Look) 
     centre = corners.mean(0)
     br, tr, tl, bl = centre + (corners - centre) * look.scale
     width, height = np.linalg.norm(tr - tl), np.linalg.norm(bl - tl)
-    # Cards are portrait: the longer side is vertical, either end up.
-    quads = ((tl, tr, br, bl), (br, bl, tl, tr)) if height >= width else ((bl, tl, tr, br), (tr, br, bl, tl))
+    # The longer side is vertical, either end up.
+    quads = ((bl, tl, tr, br), (tr, br, bl, tl)) if _sideways(corners) else ((tl, tr, br, bl), (br, bl, tl, tr))
     x0, y0, x1, y1 = _ART[frame]
     scale = min(_MAX_SCALE, _sampling(max(width, height), _SPAN[frame]))
     pad = max(abs(v) for shift in look.shifts for v in shift)
@@ -163,7 +177,7 @@ def _art_patches(gray: np.ndarray, corners: np.ndarray, frame: int, look: Look) 
 
 def nearest(gray: np.ndarray, corners: np.ndarray, index: ArtIndex,
             look: Look = LOOKS[0]) -> tuple[int, int, int, bool]:
-    """(art position, distance, margin to the nearest art of a DIFFERENT card, upside down) for a box in a grey image."""
+    """(art position, distance, margin to the nearest art of a DIFFERENT card, other end up) for a box in a grey image."""
     per_frame = []
     for frame, hashes in enumerate(index.hashes):
         q = phash(_art_patches(gray, corners, frame, look))
@@ -178,13 +192,21 @@ def nearest(gray: np.ndarray, corners: np.ndarray, index: ArtIndex,
 
 def match(gray: np.ndarray, corners: np.ndarray, index: ArtIndex) -> Hit | None:
     """The card in a box (YOLO-ordered corners, in pixels of the grey image), or None when the ViT must decide."""
+    import cv2
+
     region = _region(gray, corners)
     if region is None:
         return None
     for look in LOOKS:
-        k, dist, margin, upside_down = nearest(*region, index, look)
+        k, dist, margin, other_end = nearest(*region, index, look)
         if dist <= MAX_DIST and margin >= MIN_MARGIN:
-            return Hit(index.labels[k], 1 - dist / _BITS, upside_down)
+            if index.cards[k] <= 0:  # surely an art the id map does not know
+                return None
+            if _sideways(corners):
+                rotation = cv2.ROTATE_90_COUNTERCLOCKWISE if other_end else cv2.ROTATE_90_CLOCKWISE
+            else:
+                rotation = cv2.ROTATE_180 if other_end else None
+            return Hit(index.labels[k], 1 - dist / _BITS, rotation)
     return None
 
 
@@ -192,37 +214,56 @@ def enabled() -> bool:
     return os.getenv("YGO_FAST_SCAN", "true").lower() not in ("false", "0", "no")
 
 
+def _check_pair(path: Path, meta: dict[str, object], raw_bin: bytes, raw_json: bytes) -> None:
+    """Refuse a .bin and .json that were not built together (see the module text)."""
+    sha_bin = hashlib.sha256(raw_bin).hexdigest()
+    if "bin_sha256" in meta:
+        ok = meta["bin_sha256"] == sha_bin
+    else:
+        manifest = path.with_name("manifest.json")
+        if not manifest.exists():
+            raise ValueError("no bin_sha256 in the .json and no manifest.json beside it")
+        files = json.loads(manifest.read_text())["files"]
+        ok = (files["hashBin"]["sha256"], files["hashMeta"]["sha256"]) == (sha_bin, hashlib.sha256(raw_json).hexdigest())
+    if not ok:
+        raise ValueError("the .bin and .json files do not belong together")
+
+
 def load(id_map: card_ids.IdMap, prefix: Path | None = None) -> ArtIndex | None:
     """
     The art index, or None (every card goes to the ViT) when it is switched off, missing or unreadable.
 
     Card ids come from the id map, as for the classifier's labels. An art the map does not know
-    is left out: it could only give an unresolved card.
+    never names a card, but stays: a card that shares its picture must still count as ambiguous.
     """
     if not enabled():
         log.info("[art-hash] off (YGO_FAST_SCAN)")
         return None
     path = prefix or Path(os.getenv(INDEX_ENV) or DEFAULT_INDEX)
     try:
-        meta = json.loads(path.with_name(path.name + ".json").read_text())
-        hashes = np.fromfile(path.with_name(path.name + ".bin"), "<u8").reshape(-1, 4)
+        raw_json = path.with_name(path.name + ".json").read_bytes()
+        raw_bin = path.with_name(path.name + ".bin").read_bytes()
+        meta = json.loads(raw_json)
+        _check_pair(path, meta, raw_bin, raw_json)
+        hashes = np.frombuffer(raw_bin, "<u8").reshape(-1, 4)
         images, names = meta["image_ids"], meta["names"]
         pendulum = np.array(meta["pendulum"], dtype=bool)
-        cards = np.array([(id_map.card_id(i) or 0) if len(id_map) else c
+        cards = np.array([(id_map.card_id(i) or -i) if len(id_map) else c
                           for i, c in zip(images, meta["card_ids"], strict=True)], dtype=np.int64)
         if not len(hashes) == len(images) == len(names) == len(pendulum):
-            raise ValueError("the .bin and .json files do not belong together")
-        order = [np.flatnonzero((pendulum == p) & (cards > 0)) for p in (False, True)]
-        if not sum(map(len, order)):
+            raise ValueError("the lists have different lengths")
+        if not (cards > 0).any():
             raise ValueError("no usable art")
+        order = [np.flatnonzero(pendulum == p) for p in (False, True)]
         both = np.concatenate(order)
         labels = [f"{names[i].replace(' ', '-')}-{images[i]}" for i in both]
         np.bitwise_count(hashes[:1])  # numpy >= 2
     except FileNotFoundError as e:
         log.info("[art-hash] no index (%s): every card goes to the classifier", e.filename)
         return None
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+    except Exception as e:  # whatever is wrong with the files, the scanner must start without them
         log.warning("[art-hash] index %s not usable (%s): every card goes to the classifier", path, e)
         return None
-    log.info("[art-hash] %d arts loaded from %s", len(both), path)
-    return ArtIndex((hashes[order[0]], hashes[order[1]]), cards[both], labels)
+    index = ArtIndex((hashes[order[0]], hashes[order[1]]), cards[both], labels)
+    log.info("[art-hash] %d arts loaded from %s, %d more not in the id map", index.entries, path, len(both) - index.entries)
+    return index

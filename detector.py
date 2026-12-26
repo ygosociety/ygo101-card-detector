@@ -150,6 +150,7 @@ class DetectorInfo(TypedDict):
     classifier: ClassifierName
     models_loaded: bool
     id_map_entries: int
+    art_index_entries: int  # 0 = no art index, every card goes to the classifier
 
 
 class _EncoderOutput(Protocol):
@@ -212,10 +213,12 @@ def using_index() -> bool:
 
 def info() -> DetectorInfo:
     """Which classifier is active and whether load() has completed."""
+    art_index = _models.get("art_index") if _models is not None else None
     return {
         "classifier": "ygo101-index" if _USING_INDEX else "HichTala/draw2",
         "models_loaded": _models is not None,
         "id_map_entries": len(_id_map) if _id_map is not None else 0,
+        "art_index_entries": art_index.entries if art_index else 0,
     }
 
 
@@ -469,7 +472,7 @@ def _match_arts(bgr: np.ndarray, corners: list[np.ndarray], rois: list[np.ndarra
     out: list[tuple[list[Prediction], np.ndarray] | None] = []
     for pts, roi in zip(corners, rois):
         hit = art_hash.match(gray, pts, index)
-        out.append(hit and ([{"label": hit.label, "score": hit.score}], _rotate(roi, cv2.ROTATE_180 if hit.upside_down else None)))
+        out.append(hit and ([{"label": hit.label, "score": hit.score}], _rotate(roi, hit.rotation)))
     return out
 
 
@@ -587,13 +590,13 @@ def classify_crops(crops: list[np.ndarray], top_k: int = 5, min_conf: float = 3.
     from PIL import Image as PILImage
 
     models = _loaded()
-    index = models.get("art_index")
+    art_index = models.get("art_index")
     all_preds: list[list[Prediction]] = [[] for _ in crops]
-    if index is not None:
+    if art_index is not None:
         for i, crop in enumerate(crops):
             h, w = crop.shape[:2]
             whole = np.array([[w, h], [w, 0], [0, 0], [0, h]], dtype=np.float32)
-            hit = art_hash.match(cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY), whole, index)
+            hit = art_hash.match(cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY), whole, art_index)
             if hit:
                 all_preds[i] = [{"label": hit.label, "score": hit.score}]
     rest = [i for i, preds in enumerate(all_preds) if not preds]

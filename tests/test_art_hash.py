@@ -5,7 +5,11 @@ The art lookup in front of the classifier (art_hash.py), without model weights: 
 """
 from __future__ import annotations
 
+import hashlib
+import importlib.util
 import json
+import sys
+import types
 from pathlib import Path
 
 import cv2
@@ -40,9 +44,10 @@ def write_index(prefix: Path, arts: dict[int, tuple[int, int, str]]) -> Path:
     for seed, _, _ in arts.values():
         gray = cv2.cvtColor(card(seed), cv2.COLOR_BGR2GRAY)
         hashes.append(art_hash.phash(art_hash._art_patches(gray, corners(), 0, art_hash.LOOKS[0]))[0])
-    np.stack(hashes).astype("<u8").tofile(prefix.with_name(prefix.name + ".bin"))
+    raw = np.stack(hashes).astype("<u8").tobytes()
+    prefix.with_name(prefix.name + ".bin").write_bytes(raw)
     prefix.with_name(prefix.name + ".json").write_text(json.dumps({
-        "image_ids": list(arts), "card_ids": [a[1] for a in arts.values()],
+        "bin_sha256": hashlib.sha256(raw).hexdigest(), "image_ids": list(arts), "card_ids": [a[1] for a in arts.values()],
         "pendulum": [0] * len(arts), "names": [a[2] for a in arts.values()]}))
     return prefix
 
@@ -74,7 +79,8 @@ def scan(monkeypatch: pytest.MonkeyPatch, images: list[np.ndarray],
          index: art_hash.ArtIndex | None) -> tuple[list[detector.Card], int]:
     """detect() on the cards laid side by side: (cards, crops the classifier got)."""
     sheet = np.hstack(images)
-    boxes = _Boxes([corners(x=i * W) for i in range(len(images))], sheet.shape)
+    h, w = images[0].shape[:2]
+    boxes = _Boxes([corners(x=i * w, w=w, h=h) for i in range(len(images))], sheet.shape)
 
     class Yolo:
         def predict(self, **_kw: object) -> list[object]:
@@ -100,8 +106,8 @@ def test_only_cards_without_a_sure_art_go_to_the_classifier(monkeypatch: pytest.
     assert cards[0]["top_k"] == [{"name": "Alpha Dragon", "conf": cards[0]["conf"]}]
 
 
-@pytest.mark.parametrize("turned", [None, cv2.ROTATE_180])
-def test_an_upside_down_card_matches_and_its_crop_is_upright(
+@pytest.mark.parametrize("turned", [None, cv2.ROTATE_180, cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_90_COUNTERCLOCKWISE])
+def test_a_turned_card_matches_and_its_crop_is_upright(
         monkeypatch: pytest.MonkeyPatch, prefix: Path, turned: int | None) -> None:
     img = card(102) if turned is None else cv2.rotate(card(102), turned)
     cards, crops = scan(monkeypatch, [img], art_hash.load(card_ids.IdMap(), prefix))
@@ -137,13 +143,91 @@ def test_an_art_two_cards_share_goes_to_the_classifier_but_two_arts_of_one_card_
     assert art_hash.match(gray, corners(), b) is not None
 
 
-def test_card_ids_come_from_the_id_map_and_unknown_arts_are_left_out(prefix: Path) -> None:
+def test_card_ids_come_from_the_id_map_and_an_unknown_art_names_nothing(prefix: Path) -> None:
     index = art_hash.load(card_ids.IdMap({101: 7, 102: 102}), prefix)
     assert index is not None
-    assert (index.cards.tolist(), index.labels) == ([7, 102], ["Alpha-Dragon-101", "Beta-Knight-102"])
+    assert (index.cards.tolist(), index.entries) == ([7, 102, -103], 2)
+    known, unknown = (cv2.cvtColor(card(i), cv2.COLOR_BGR2GRAY) for i in (101, 103))
+    hit = art_hash.match(known, corners(), index)
+    assert hit is not None and hit.label == "Alpha-Dragon-101"
+    assert art_hash.match(unknown, corners(), index) is None
 
 
-@pytest.mark.parametrize("breakage", ["missing", "switched off", "no .bin", "short .bin", "bad json"])
+def test_an_art_shared_with_a_card_missing_from_the_id_map_goes_to_the_classifier(tmp_path: Path) -> None:
+    prefix = write_index(tmp_path / "idx", {101: (5, 101, "A"), 102: (5, 102, "B"), 103: (6, 103, "C")})
+    index = art_hash.load(card_ids.IdMap({101: 101, 103: 103}), prefix)
+    assert index is not None
+    assert art_hash.match(cv2.cvtColor(card(5), cv2.COLOR_BGR2GRAY), corners(), index) is None
+
+
+def test_files_of_two_builds_with_the_same_count_are_refused(tmp_path: Path) -> None:
+    a = write_index(tmp_path / "a", {1: (1, 1, "A"), 2: (2, 2, "B")})
+    b = write_index(tmp_path / "b", {2: (2, 2, "B"), 3: (3, 3, "C")})
+    a.with_name("a.bin").write_bytes(b.with_name("b.bin").read_bytes())
+    assert art_hash.load(card_ids.IdMap(), a) is None
+    assert art_hash.load(card_ids.IdMap(), b) is not None
+
+
+@pytest.mark.parametrize("change, loads", [(None, True), ("idx.bin", False), ("idx.json", False), ("manifest.json", False)])
+def test_a_browser_release_is_checked_against_its_manifest(prefix: Path, change: str | None, loads: bool) -> None:
+    """Files built before the .json carried bin_sha256."""
+    meta = json.loads(prefix.with_name("idx.json").read_text())
+    del meta["bin_sha256"]
+    prefix.with_name("idx.json").write_text(json.dumps(meta))
+    sha = {n: hashlib.sha256(prefix.with_name(n).read_bytes()).hexdigest() for n in ("idx.bin", "idx.json")}
+    prefix.with_name("manifest.json").write_text(json.dumps(
+        {"files": {"hashBin": {"sha256": sha["idx.bin"]}, "hashMeta": {"sha256": sha["idx.json"]}}}))
+    if change == "idx.bin":
+        prefix.with_name(change).write_bytes(prefix.with_name(change).read_bytes()[::-1])
+    elif change == "idx.json":
+        prefix.with_name(change).write_text(json.dumps({**meta, "names": meta["names"][::-1]}))
+    elif change:
+        prefix.with_name(change).unlink()
+    assert (art_hash.load(card_ids.IdMap(), prefix) is not None) == loads
+
+
+def test_an_index_from_the_real_builder_is_read_and_matched(tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parent.parent
+    spec = importlib.util.spec_from_file_location("arthash_builder", root / "web/tools/arthash.py")
+    assert spec is not None and spec.loader is not None
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    for i in KNOWN:
+        cv2.imwrite(str(tmp_path / f"{i}.jpg"), card(i), [cv2.IMWRITE_JPEG_QUALITY, 95])
+    (tmp_path / "cards.json").write_text(json.dumps({"data": [
+        {"id": i, "name": n, "frameType": "normal", "card_images": [{"id": i}]} for i, n in KNOWN.items()]}))
+    (tmp_path / "labels.json").write_text("[]")
+    builder.build_index(str(tmp_path), str(tmp_path / "cards.json"), str(tmp_path / "labels.json"), str(tmp_path / "idx"))
+    index = art_hash.load(card_ids.IdMap(), tmp_path / "idx")
+    assert index is not None and index.entries == len(KNOWN)
+    k, dist, _, _ = art_hash.nearest(cv2.cvtColor(card(102), cv2.COLOR_BGR2GRAY), corners(), index)
+    assert index.labels[k] == "Beta-Knight-102" and dist <= 16
+    patch = np.random.default_rng(1).integers(0, 256, (128, 128)).astype(np.float32)
+    assert (art_hash.phash(patch) == builder.phash(np.repeat(patch[..., None], 3, axis=-1))).all()
+
+
+def test_loading_the_models_loads_the_art_index_and_health_says_so(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path, prefix: Path) -> None:
+    (tmp_path / "draw_config.json").write_text("{}")
+
+    def module(name: str, **attrs: object) -> None:
+        m = types.ModuleType(name)
+        m.__dict__.update(attrs)
+        monkeypatch.setitem(sys.modules, name, m)
+
+    module("ultralytics", YOLO=lambda _path: "yolo")
+    module("huggingface_hub", hf_hub_download=lambda repo_id, filename: str(tmp_path / filename))
+    module("transformers", AutoModel=None, pipeline=lambda *_a, **_kw: "classifier",
+           AutoImageProcessor=types.SimpleNamespace(from_pretrained=lambda *_a, **_kw: None))
+    monkeypatch.setattr(detector, "pick_device", lambda: "cpu")
+    monkeypatch.setattr(detector, "_USING_INDEX", False)
+    monkeypatch.setattr(detector, "_models", None)
+    monkeypatch.setenv("YGO_ART_INDEX", str(prefix))
+    detector.load()
+    assert detector.info()["art_index_entries"] == len(KNOWN)
+
+
+@pytest.mark.parametrize("breakage", ["missing", "switched off", "no .bin", "short .bin", "bad json", "huge id", "nested list"])
 def test_without_a_usable_index_every_card_goes_to_the_classifier(
         monkeypatch: pytest.MonkeyPatch, prefix: Path, breakage: str) -> None:
     if breakage == "missing":
@@ -154,8 +238,12 @@ def test_without_a_usable_index_every_card_goes_to_the_classifier(
         prefix.with_name("idx.bin").unlink()
     elif breakage == "short .bin":
         prefix.with_name("idx.bin").write_bytes(b"\0" * 32)
-    else:
+    elif breakage == "bad json":
         prefix.with_name("idx.json").write_text("{")
+    else:
+        meta = json.loads(prefix.with_name("idx.json").read_text())
+        meta.update({"card_ids": [2**70, 1, 2]} if breakage == "huge id" else {"pendulum": [[0, 1]] * 3})
+        prefix.with_name("idx.json").write_text(json.dumps(meta))
     index = art_hash.load(card_ids.IdMap(), prefix)
     assert index is None
     cards, crops = scan(monkeypatch, [card(101), card(102)], index)

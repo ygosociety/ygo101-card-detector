@@ -15,6 +15,7 @@ usage:
   python -I arthash.py names <out_prefix> <labels.json> <id_map.json> [run.json ...]   (server ids + names)
   python -I arthash.py run <yolo.onnx> <out_prefix(index)> <testset_dir> <out.json> [threads] [max_dist]
 """
+import hashlib
 import html
 import json
 import os
@@ -105,7 +106,7 @@ def build_index(cards_dir, cards_json, labels_json, prefix):
             print(n, len(files), round(time.time() - t), flush=True)
     h = np.stack(hashes).astype("<u8")
     h.tofile(prefix + ".bin")
-    json.dump({"bits": 256, "image_ids": ids, "card_ids": cids, "pendulum": pend, "names": names},
+    json.dump({"bits": 256, "bin_sha256": hashlib.sha256(h.tobytes()).hexdigest(), "image_ids": ids, "card_ids": cids, "pendulum": pend, "names": names},
               open(prefix + ".json", "w"))
     print("index", len(ids), "pendulum", sum(pend), "bin bytes", h.nbytes, "s", round(time.time() - t))
 
