@@ -20,6 +20,7 @@ import numpy as np
 
 CARDS_PER_ROW = 10  # Neuron uses 10 cards per row
 TARGET_CARD_W = 150  # px: the card width the classifier should see after upscaling
+MAX_SCALED_PIXELS = 24_000_000  # an export is enlarged to at most this many pixels in all
 CARD_ASPECT = 1.46  # card height / width
 ROW_PITCH = 1.42  # one grid row (card + its frame) / column width, measured on Master Duel exports
 STRIP_STD = 8.0  # a column strip row with a pixel std above this shows part of a card
@@ -91,7 +92,8 @@ def card_cells(bgr: np.ndarray, cards_per_row: int = CARDS_PER_ROW, start_row: i
     """
     h, w = bgr.shape[:2]
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
-    separator = gray.std(axis=1) < SEPARATOR_STD
+    # A few rows at a time: std() makes a copy of all it is given.
+    separator = np.concatenate([gray[y : y + 256].std(axis=1) for y in range(0, h, 256)]) < SEPARATOR_STD
     pitch = ROW_PITCH * (w // cards_per_row)
     min_h = max(min_height, int(pitch / 2))
     cells: list[Rect] = []
@@ -127,11 +129,11 @@ def detect_sections(bgr: np.ndarray) -> list[NeuronSection] | None:
         block is cropped and upscaled so the classifier sees cards at a useful resolution.
     """
     h, w = bgr.shape[:2]
-    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
 
     # ── 1. Dark header check ──────────────────────────────────────────────────
     header_rows = max(1, int(h * 0.08))
-    if gray[:header_rows].mean() > 110:
+    header = cv2.cvtColor(bgr[:header_rows], cv2.COLOR_BGR2GRAY).astype(np.float32)
+    if header.mean() > 110:
         return None
 
     # ── 2. Every card after the header, then the blocks of rows they span ────
@@ -167,14 +169,17 @@ def detect_sections(bgr: np.ndarray) -> list[NeuronSection] | None:
     # An integer scale on both axes, so a crop pixel maps back exactly (to_original).
     card_w = w / CARDS_PER_ROW
     scale  = max(2, int(np.ceil(TARGET_CARD_W / card_w)))
+    # A picture this large already shows its cards at a useful size.
+    while scale > 1 and w * h * scale ** 2 > MAX_SCALED_PIXELS:
+        scale -= 1
 
     sections: list[NeuronSection] = []
     for i, group in enumerate(merged[:3]):
         y0     = group[0][0]
         y1     = group[-1][1]
         crop   = bgr[y0 : y1 + 1, :]
-        scaled = cv2.resize(crop, (w * scale, (y1 - y0 + 1) * scale),
-                            interpolation=cv2.INTER_LANCZOS4)
+        scaled = crop if scale == 1 else cv2.resize(crop, (w * scale, (y1 - y0 + 1) * scale),
+                                                    interpolation=cv2.INTER_LANCZOS4)
         sections.append({"band": i, "img": scaled, "y0": y0, "scale": scale})
 
     return sections
