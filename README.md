@@ -84,6 +84,8 @@ curl -X POST "http://localhost:8000/detect?min_conf=15" -F "file=@screenshot.png
 
 `/detect/async` grid-slices Neuron deck exports; pass `?neuron=false` to run plain `detect()` like sync `/detect` (photos, where a dark top could be misread as an export). Prefer it for multi-card images: on the prod CPU a 55-card image takes about 40 s, close to the proxy's 60 s timeout.
 
+Images can be up to 50 MB and 50 megapixels (`413` above that).
+
 Each card has:
 
 | Field | Meaning |
