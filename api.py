@@ -288,7 +288,8 @@ def _decode(data: bytes) -> np.ndarray | None:
     """Decode image bytes to BGR, or None when OpenCV cannot read them."""
     try:
         return cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
-    except cv2.error:
+    except cv2.error as e:
+        log.warning(f"OpenCV could not read an image: {e}")
         return None
 
 
