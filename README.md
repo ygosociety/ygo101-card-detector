@@ -190,7 +190,9 @@ card.
 The index is the pair of files the browser detector uses, about 1.1 MB for 14,500 arts: `idx.bin`
 (hashes) and `idx.json` (ids and names). It holds no images. Copy both to `index/` together with the
 release's `manifest.json` (its checksums prove that the two belong together), or build it from a
-folder of card images named `<image_id>.jpg`:
+folder of card images named `<image_id>.jpg`. The Docker build copies them from the release in the
+build argument `YGO_ART_INDEX_URL` (empty: leave them out) with
+`python fetch_art_index.py <release url>`.
 
 ```bash
 python web/tools/arthash.py index <cards_dir> <cards.json> <labels.json> index/idx

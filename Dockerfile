@@ -32,6 +32,13 @@ ARG YGO_CARDS_URL=https://api.ygo101.com/cards/search
 RUN YGO_CARDS_URL="$YGO_CARDS_URL" python build_id_map.py --out /app/index/id_map.json \
     || echo "WARNING: id map not built; card_id falls back to the image id"
 
+# art index for the fast path (art_hash.py): three small files of a published browser detector
+# release, checked against its manifest. Non-fatal: without them every card goes to the
+# classifier and /health reports art_index_entries: 0. Empty = leave them out.
+ARG YGO_ART_INDEX_URL=https://cdn.ygo101.com/models/card-detector/v1.2.0-hybrid4-7a690ee
+RUN [ -z "$YGO_ART_INDEX_URL" ] || python fetch_art_index.py "$YGO_ART_INDEX_URL" --out /app/index \
+    || echo "WARNING: art index not copied; every card goes to the classifier"
+
 EXPOSE 8001
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
