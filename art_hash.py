@@ -34,10 +34,20 @@ DEFAULT_INDEX = Path(__file__).parent / "index" / "idx"
 MAX_DIST = int(os.getenv("YGO_ART_MAX_DIST", "64"))
 MIN_MARGIN = int(os.getenv("YGO_ART_MIN_MARGIN", "16"))
 
+# Longer / shorter side of a box that can be one whole card (a card is 1.46).
+CARD_RATIO = (1.1, 2.0)
+# How far a corner may lie outside the picture, as a share of the box's longer side.
+_OVERHANG = 0.25
+# The art is sampled at up to this many pixels per hash patch pixel (a card of about 1,350 px);
+# a bigger card is shrunk first, so the size of a box never sets how much memory a lookup takes.
+_MAX_SCALE = 8
+
 _BITS = 256
 _SIDE = 128  # art window side, before the 32x32 mean the hash is made of
 # The art window as fractions of the card (x0, y0, x1, y1): normal frame, pendulum frame.
 _ART = ((16 / 130, 34 / 186, 114 / 130, 131 / 186), (26 / 405, 106 / 591, 379 / 405, 367 / 591))
+# The longer side of each art window, as a fraction of the card.
+_SPAN = tuple(max(x1 - x0, y1 - y0) for x0, y0, x1, y1 in _ART)
 
 
 class Look(NamedTuple):
@@ -84,6 +94,41 @@ def _hamming(q: np.ndarray, hashes: np.ndarray) -> np.ndarray:
     return (two & 255) + (two >> 8)
 
 
+def _sampling(long_side: float, span: float) -> int:
+    """Pixels to sample per hash patch pixel, so no pixel of the art is skipped."""
+    return max(1, int(np.ceil(long_side * span / _SIDE)))
+
+
+def _region(gray: np.ndarray, corners: np.ndarray) -> tuple[np.ndarray, np.ndarray] | None:
+    """
+    (picture, corners) to look a box up in: as given, or for a very big card its own part of the
+    picture averaged down. None for a box that cannot be a whole card in the picture (wrong
+    shape, no size, not finite, far outside).
+    """
+    import cv2
+
+    if gray.size == 0 or not np.isfinite(corners).all():
+        return None
+    br, tr, tl, bl = corners.astype(np.float64)
+    a = (np.linalg.norm(tr - tl) + np.linalg.norm(br - bl)) / 2
+    b = (np.linalg.norm(bl - tl) + np.linalg.norm(br - tr)) / 2
+    long_side, short_side = max(a, b), min(a, b)
+    if short_side < 1 or not CARD_RATIO[0] <= long_side / short_side <= CARD_RATIO[1]:
+        return None
+    size = np.array(gray.shape[1::-1])
+    low, high = corners.min(0), corners.max(0)
+    if (low < -_OVERHANG * long_side).any() or (high > size + _OVERHANG * long_side).any():
+        return None
+    shrink = int(np.ceil(_sampling(long_side, max(_SPAN)) / _MAX_SCALE))
+    if shrink == 1:
+        return gray, corners
+    x0, y0 = np.clip(np.floor(low), 0, size - 1).astype(int)
+    x1, y1 = np.clip(np.ceil(high), 1, size).astype(int)
+    w, h = max(1, (x1 - x0) // shrink), max(1, (y1 - y0) // shrink)
+    part = cv2.resize(gray[y0:y0 + h * shrink, x0:x0 + w * shrink], (w, h), interpolation=cv2.INTER_AREA)
+    return part, ((corners - [x0, y0]) / shrink).astype(np.float32)
+
+
 def _art_patches(gray: np.ndarray, corners: np.ndarray, frame: int, look: Look) -> np.ndarray:
     """
     (2 x shifts, 128, 128) patches of a box's art window, for both upright orientations.
@@ -97,8 +142,7 @@ def _art_patches(gray: np.ndarray, corners: np.ndarray, frame: int, look: Look) 
     # Cards are portrait: the longer side is vertical, either end up.
     quads = ((tl, tr, br, bl), (br, bl, tl, tr)) if height >= width else ((bl, tl, tr, br), (tr, br, bl, tl))
     x0, y0, x1, y1 = _ART[frame]
-    # Sample a big card finer and average, so no pixel of its art is skipped.
-    scale = max(1, int(np.ceil(max(width, height) * max(x1 - x0, y1 - y0) / _SIDE)))
+    scale = min(_MAX_SCALE, _sampling(max(width, height), _SPAN[frame]))
     pad = max(abs(v) for shift in look.shifts for v in shift)
     side = _SIDE + 2 * pad
 
@@ -134,8 +178,11 @@ def nearest(gray: np.ndarray, corners: np.ndarray, index: ArtIndex,
 
 def match(gray: np.ndarray, corners: np.ndarray, index: ArtIndex) -> Hit | None:
     """The card in a box (YOLO-ordered corners, in pixels of the grey image), or None when the ViT must decide."""
+    region = _region(gray, corners)
+    if region is None:
+        return None
     for look in LOOKS:
-        k, dist, margin, upside_down = nearest(gray, corners, index, look)
+        k, dist, margin, upside_down = nearest(*region, index, look)
         if dist <= MAX_DIST and margin >= MIN_MARGIN:
             return Hit(index.labels[k], 1 - dist / _BITS, upside_down)
     return None

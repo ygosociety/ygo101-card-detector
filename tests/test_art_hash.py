@@ -166,3 +166,39 @@ def test_without_a_usable_index_every_card_goes_to_the_classifier(
 def test_hamming_counts_every_bit() -> None:
     zeros, ones = np.zeros((1, 4), dtype=np.uint64), np.full((1, 4), 2**64 - 1, dtype=np.uint64)
     assert art_hash._hamming(zeros, np.concatenate([zeros, ones])).tolist() == [[0, 256]]
+
+
+def _peak_bytes(monkeypatch: pytest.MonkeyPatch, gray: np.ndarray, box: np.ndarray, index: art_hash.ArtIndex) -> tuple[art_hash.Hit | None, int]:
+    """(match(), bytes of the largest picture sampled for the box)."""
+    sizes = [0]
+    real = cv2.warpPerspective
+
+    def warp(src: np.ndarray, m: np.ndarray, dsize: tuple[int, int], **kw: object) -> np.ndarray:
+        sizes.append(dsize[0] * dsize[1] * 4)  # float32 afterwards
+        return real(src, m, dsize, **kw)
+
+    monkeypatch.setattr(cv2, "warpPerspective", warp)
+    return art_hash.match(gray, box, index), max(sizes)
+
+
+def test_a_huge_card_is_shrunk_first_and_still_matches(monkeypatch: pytest.MonkeyPatch, prefix: Path) -> None:
+    index = art_hash.load(card_ids.IdMap(), prefix)
+    assert index is not None
+    gray = cv2.resize(cv2.cvtColor(card(102), cv2.COLOR_BGR2GRAY), (W * 40, H * 40))  # 7,440 px tall
+    hit, peak = _peak_bytes(monkeypatch, gray, corners(w=W * 40, h=H * 40), index)
+    assert hit is not None and hit.label == "Beta-Knight-102"
+    assert peak < 8 * 2**20
+
+
+@pytest.mark.parametrize("box", [
+    corners(w=20, h=7000), corners(w=7000, h=20),                    # long and thin
+    corners(w=300, h=300), corners(w=0, h=0), corners(w=130, h=0),   # square, no size
+    corners(x=-5000), corners(x=1e9, y=1e9), corners(w=1e9, h=1.46e9),  # outside the picture
+    np.full((4, 2), np.nan, dtype=np.float32), np.full((4, 2), np.inf, dtype=np.float32),
+])
+def test_a_box_that_cannot_be_a_card_is_never_sampled(
+        monkeypatch: pytest.MonkeyPatch, prefix: Path, box: np.ndarray) -> None:
+    index = art_hash.load(card_ids.IdMap(), prefix)
+    assert index is not None
+    gray = np.zeros((7000, 7000), dtype=np.uint8)
+    assert _peak_bytes(monkeypatch, gray, box, index) == (None, 0)
