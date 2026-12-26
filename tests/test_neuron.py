@@ -292,3 +292,14 @@ def test_master_duel_screenshot_one_crop_per_card_no_row_missed(name: str) -> No
     # rows do not overlap
     for a, b in zip(rows, rows[1:]):
         assert max(r[3] for r in a) <= min(r[1] for r in b) + 1
+
+
+def test_a_large_export_is_not_enlarged_past_the_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    img, truth = _md_export([41, 15, 15])
+    h, w = img.shape[:2]
+    monkeypatch.setattr(neuron, "MAX_SCALED_PIXELS", w * h * 4 - 1)
+    found = neuron.detect_sections(img)
+    assert found is not None
+    assert [s["scale"] for s in found] == [1, 1, 1]
+    assert [len(neuron.slice_section(s["img"])) for s in found] == [41, 15, 15]
+    _assert_one_whole_crop_per_card(img, truth)
