@@ -21,6 +21,7 @@ confidence floor (min_conf, 0-100, default YGO_MIN_RESOLVE_CONF).
 
 from __future__ import annotations
 import hmac
+import io
 import json
 import logging
 import os
@@ -38,9 +39,15 @@ from typing import NotRequired, TypedDict
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("ygo-detector")
 
+# The largest picture read, in pixels: a phone's 50 megapixel photo (up to 8160 x 6144) fits.
+MAX_IMAGE_PIXELS = 50 * 1024 * 1024
+# OpenCV keeps to the same limit for the formats Pillow does not know. It reads this on import.
+os.environ.setdefault("OPENCV_IO_MAX_IMAGE_PIXELS", str(MAX_IMAGE_PIXELS))
+
 import cv2
 import numpy as np
 import redis
+from PIL import Image
 from fastapi import FastAPI, File, Query, UploadFile, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -279,7 +286,22 @@ def _slice_neuron_section(section_img: np.ndarray, cards_per_row: int = neuron.C
 
 def _decode(data: bytes) -> np.ndarray | None:
     """Decode image bytes to BGR, or None when OpenCV cannot read them."""
-    return cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    try:
+        return cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    except cv2.error as e:
+        log.warning(f"OpenCV could not read an image: {e}")
+        return None
+
+
+def _too_many_pixels(data: bytes) -> bool:
+    """True when the image's header says it is larger than MAX_IMAGE_PIXELS. Decodes nothing."""
+    try:
+        with Image.open(io.BytesIO(data)) as image:
+            return image.width * image.height > MAX_IMAGE_PIXELS
+    except Image.DecompressionBombError:
+        return True
+    except Exception:  # not a format Pillow knows, or a broken file: _decode answers for it
+        return False
 
 
 def _classify_neuron(sections: list[NeuronSection], tag: str,
@@ -393,7 +415,7 @@ def _submit_job(fn: Callable[..., None], *args: object) -> str:
 
 
 async def _read_upload(file: UploadFile, endpoint: str) -> bytes:
-    """Validate an uploaded image (content type, declared and actual size) and return its bytes."""
+    """Validate an uploaded image (content type, file size, picture size) and return its bytes."""
     if not (file.content_type or "").startswith("image/"):
         raise HTTPException(status_code=400, detail="File must be an image")
     # Check file size
@@ -402,6 +424,8 @@ async def _read_upload(file: UploadFile, endpoint: str) -> bytes:
     data = await file.read()
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="File too large (max 50MB)")
+    if await run_in_threadpool(_too_many_pixels, data):
+        raise HTTPException(status_code=413, detail="Image too large (max 50 megapixels). Please send a smaller one.")
     log.info(f"[/{endpoint.replace('_', '/')}] received {len(data)/1024:.1f} KB image")
     return data
 

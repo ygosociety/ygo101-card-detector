@@ -333,6 +333,36 @@ def test_detect_rejects_oversized_upload(client: TestClient, recorded: list[tupl
     assert recorded[-1][:2] == ("detect", "rejected") and recorded[-1][2]["status"] == 413
 
 
+@pytest.mark.parametrize("endpoint", ["detect", "detect/async"])
+def test_a_picture_with_too_many_pixels_is_refused_before_decoding(
+        endpoint: str, client: TestClient, jobs: QueueExecutor,
+        recorded: list[tuple[str, str, dict[str, object]]], monkeypatch: pytest.MonkeyPatch) -> None:
+    def no_decoding(_data: bytes) -> None:
+        raise AssertionError("must not be decoded")
+
+    monkeypatch.setattr(api, "_decode", no_decoding)
+    monkeypatch.setattr(api, "MAX_IMAGE_PIXELS", 99)
+    r = client.post(f"/{endpoint}", files={"file": ("a.png", png(np.zeros((10, 10, 3), np.uint8)), "image/png")})
+    assert r.status_code == 413
+    assert r.json()["detail"] == "Image too large (max 50 megapixels). Please send a smaller one."
+    assert recorded[-1][1] == "rejected" and recorded[-1][2]["status"] == 413
+
+
+def test_the_pixel_limit_reads_the_header_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    for ext in (".png", ".jpg", ".webp", ".bmp"):
+        data = cv2.imencode(ext, np.zeros((10, 10, 3), np.uint8))[1].tobytes()
+        monkeypatch.setattr(api, "MAX_IMAGE_PIXELS", 100)
+        assert not api._too_many_pixels(data), ext
+        monkeypatch.setattr(api, "MAX_IMAGE_PIXELS", 99)
+        assert api._too_many_pixels(data), ext
+    assert not api._too_many_pixels(b"not really a png")
+
+
+def test_a_50_megapixel_phone_photo_fits() -> None:
+    assert 8160 * 6144 <= api.MAX_IMAGE_PIXELS
+    assert os.environ["OPENCV_IO_MAX_IMAGE_PIXELS"] == str(api.MAX_IMAGE_PIXELS)
+
+
 def test_detect_rejects_undecodable_image(client: TestClient,
                                           recorded: list[tuple[str, str, dict[str, object]]]) -> None:
     r = client.post("/detect", files={"file": ("a.png", b"not really a png", "image/png")})
