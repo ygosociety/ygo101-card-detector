@@ -135,7 +135,8 @@ def test_info_reflects_module_state(monkeypatch, using, models, classifier, load
     monkeypatch.setattr(detector, "_models", models)
     monkeypatch.setattr(detector, "_id_map", None)
     assert detector.using_index() is using
-    assert detector.info() == {"classifier": classifier, "models_loaded": loaded, "id_map_entries": 0}
+    assert detector.info() == {"classifier": classifier, "models_loaded": loaded, "id_map_entries": 0,
+                               "art_index_entries": 0}
 
 
 # --- batched index classification -------------------------------------------

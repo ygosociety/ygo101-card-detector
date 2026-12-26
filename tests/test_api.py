@@ -258,7 +258,7 @@ def test_health_reports_classifier_without_loading_models(client: TestClient) ->
     r = client.get("/health")
     assert r.status_code == 200
     assert r.json() == {"status": "ok", **detector.info()}
-    assert set(r.json()) == {"status", "classifier", "models_loaded", "id_map_entries"}
+    assert set(r.json()) == {"status", "classifier", "models_loaded", "id_map_entries", "art_index_entries"}
 
 
 def test_admin_stats_adds_model_info(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:

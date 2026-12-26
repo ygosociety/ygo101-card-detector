@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NotRequired, Protocol, TypedDict, Union
 import numpy as np
 
+import art_hash
 import card_ids
 import video
 
@@ -149,6 +150,7 @@ class DetectorInfo(TypedDict):
     classifier: ClassifierName
     models_loaded: bool
     id_map_entries: int
+    art_index_entries: int  # 0 = no art index, every card goes to the classifier
 
 
 class _EncoderOutput(Protocol):
@@ -185,6 +187,8 @@ class _Models(TypedDict):
     classifier: Classifier
     configs: dict[str, float]
     device: str
+    # None: no art index (or switched off), every card goes to the classifier.
+    art_index: NotRequired[art_hash.ArtIndex | None]
 
 
 _models: _Models | None = None
@@ -209,10 +213,12 @@ def using_index() -> bool:
 
 def info() -> DetectorInfo:
     """Which classifier is active and whether load() has completed."""
+    art_index = _models.get("art_index") if _models is not None else None
     return {
         "classifier": "ygo101-index" if _USING_INDEX else "HichTala/draw2",
         "models_loaded": _models is not None,
         "id_map_entries": len(_id_map) if _id_map is not None else 0,
+        "art_index_entries": art_index.entries if art_index else 0,
     }
 
 
@@ -317,7 +323,8 @@ def _load_models() -> None:
             device_map=device,
         )
 
-    _models = {"yolo": yolo, "classifier": classifier, "configs": configs, "device": device}
+    _models = {"yolo": yolo, "classifier": classifier, "configs": configs, "device": device,
+               "art_index": art_hash.load(id_map())}
 
 
 def _loaded() -> _Models:
@@ -402,11 +409,18 @@ def detect(image: ImageInput, top_k: int = 5) -> DetectResult:
             roi = cv2.GaussianBlur(roi, (0, 0), SMALL_BOX_BLUR)
         rois.append(roi)
 
-    with _model_lock:
-        rotated = _classify_rotations(rois, classifier, top_k, heights)
-        classified = _retry_crops(bgr, box_corners, rotated, classifier, top_k, heights)
+    # A card whose art hash is a sure match is done; the classifier gets only the others.
+    classified = _match_arts(bgr, box_corners, rois, models.get("art_index"))
+    rest = [i for i, c in enumerate(classified) if c is None]
+    if rest:
+        px = [heights[i] for i in rest]
+        with _model_lock:
+            rotated = _classify_rotations([rois[i] for i in rest], classifier, top_k, px)
+            for i, c in zip(rest, _retry_crops(bgr, [box_corners[i] for i in rest], rotated, classifier, top_k, px)):
+                classified[i] = c
+    log.info(f"[detect] {n_boxes - len(rest)}/{n_boxes} box(es) named by their art, {len(rest)} classified")
 
-    for nbox, (obb, pts, (preds, card_roi)) in enumerate(zip(box_pts, box_corners, classified)):
+    for nbox, (obb, pts, (preds, card_roi)) in enumerate(zip(box_pts, box_corners, filter(None, classified))):
         top = preds[0]
         name, card_id, image_id = resolve_label(top["label"])
         conf = top["score"] * 100
@@ -439,6 +453,27 @@ def detect(image: ImageInput, top_k: int = 5) -> DetectResult:
         "image": cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB),
         "cards": cards,
     }
+
+
+def _match_arts(bgr: np.ndarray, corners: list[np.ndarray], rois: list[np.ndarray],
+                index: art_hash.ArtIndex | None) -> list[tuple[list[Prediction], np.ndarray] | None]:
+    """
+    (its one prediction, upright BGR crop) per box whose art hash is a sure match, None for the others.
+
+    The score is the share of equal hash bits: 0.75 or more for every match (art_hash.MAX_DIST), so
+    always over the resolve floor, like a confident classifier answer. There are no runners-up:
+    a match is only sure when no other card's art comes close.
+    """
+    import cv2
+
+    if index is None or not corners:
+        return [None] * len(corners)
+    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+    out: list[tuple[list[Prediction], np.ndarray] | None] = []
+    for pts, roi in zip(corners, rois):
+        hit = art_hash.match(gray, pts, index)
+        out.append(hit and ([{"label": hit.label, "score": hit.score}], _rotate(roi, hit.rotation)))
+    return out
 
 
 def _warp(bgr: np.ndarray, corners: np.ndarray) -> np.ndarray:
@@ -548,20 +583,32 @@ def classify_crops(crops: list[np.ndarray], top_k: int = 5, min_conf: float = 3.
     Classify pre-cropped card images directly, bypassing YOLO.
 
     Each crop is a BGR numpy array of any size — it will be resized to 224×224.
-    All crops are classified in batches. Returns one dict per crop, in input
+    Crops whose art hash is a sure match are done; the others are classified in batches. Returns one dict per crop, in input
     order, skipping crops whose confidence is below min_conf.
     """
     import cv2
     from PIL import Image as PILImage
 
-    classifier = _loaded()["classifier"]
+    models = _loaded()
+    art_index = models.get("art_index")
+    all_preds: list[list[Prediction]] = [[] for _ in crops]
+    if art_index is not None:
+        for i, crop in enumerate(crops):
+            h, w = crop.shape[:2]
+            whole = np.array([[w, h], [w, 0], [0, 0], [0, h]], dtype=np.float32)
+            hit = art_hash.match(cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY), whole, art_index)
+            if hit:
+                all_preds[i] = [{"label": hit.label, "score": hit.score}]
+    rest = [i for i, preds in enumerate(all_preds) if not preds]
     images = [
-        PILImage.fromarray(cv2.cvtColor(cv2.resize(crop, (224, 224)), cv2.COLOR_BGR2RGB))
-        for crop in crops
+        PILImage.fromarray(cv2.cvtColor(cv2.resize(crops[i], (224, 224)), cv2.COLOR_BGR2RGB))
+        for i in rest
     ]
+    log.info(f"[classify_crop] {len(crops) - len(rest)}/{len(crops)} crop(s) named by their art, {len(rest)} classified")
     results: list[CardMatch] = []
     with _model_lock:
-        all_preds = _classify_batch(images, classifier, top_k)
+        for i, preds in zip(rest, _classify_batch(images, models["classifier"], top_k)):
+            all_preds[i] = preds
 
     for index, preds in enumerate(all_preds):
         top = preds[0]
