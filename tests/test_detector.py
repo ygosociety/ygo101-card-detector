@@ -313,7 +313,8 @@ def test_download_youtube_uses_bounded_options(monkeypatch):
     opts, urls = calls
     assert urls == ["https://youtu.be/x"]
     assert opts["outtmpl"] == "/tmp/out.mp4" and opts["socket_timeout"] == 30
-    assert opts["match_filter"] is video.too_long
+    assert opts["match_filter"]({"duration": video.MAX_VIDEO_SECONDS + 1}) == "Video too long"
+    assert opts["match_filter"]({"duration": 1}) is None
     assert "vcodec!^=av01" in opts["format"]
 
 
